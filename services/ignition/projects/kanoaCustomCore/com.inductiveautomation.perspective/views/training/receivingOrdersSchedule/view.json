@@ -4,7 +4,7 @@
       "$": [
         "ds",
         192,
-        1797423522366
+        1797513446964
       ],
       "$columns": [
         {
@@ -293,24 +293,24 @@
       "assetGroupColor": null,
       "assetGroupId": null,
       "assetGroupName": null,
-      "assetId": null,
-      "assetName": null,
-      "assetPath": null,
-      "assetTypeId": null,
-      "assetTypeName": null,
-      "assetTypePath": null,
-      "displayPath": null,
-      "enabled": null,
-      "iconPath": null,
-      "mobile": null,
-      "oeeEnabled": null,
-      "parentId": null,
-      "path": null,
+      "assetId": 7,
+      "assetName": "TRUCK01",
+      "assetPath": "Training Plant\\Receiving\\TRUCK01",
+      "assetTypeId": 6,
+      "assetTypeName": "Storage Location",
+      "assetTypePath": "enterprise\\site\\area\\Storage Location",
+      "displayPath": "Training Plant \u003e Receiving \u003e TRUCK01",
+      "enabled": true,
+      "iconPath": "material/apps",
+      "mobile": false,
+      "oeeEnabled": false,
+      "parentId": 3,
+      "path": "Training Plant\\Receiving\\TRUCK01",
       "processTypeId": null,
       "processTypeName": null,
-      "sortOrder": null,
-      "tagPath": null,
-      "timeZone": null
+      "sortOrder": 0,
+      "tagPath": "[Kanoa]/Training Plant/Receiving/TRUCK01",
+      "timeZone": "UTC"
     },
     "filter": {
       "autoUpdate": false,
@@ -318,17 +318,17 @@
         "$": [
           "ts",
           192,
-          1797423522603
+          1797513934362
         ],
-        "$ts": 1785135600000
+        "$ts": 1797116400000
       },
       "startDate": {
         "$": [
           "ts",
           192,
-          1797423522603
+          1797513934362
         ],
-        "$ts": 1785049200000
+        "$ts": 1796511600000
       },
       "statusList": [
         "Scheduled",
@@ -347,72 +347,121 @@
     "security": {
       "config": {
         "allowGuest": "1",
-        "userSource": "default"
+        "userSource": "default",
+        "userSources": "[\"default\"]"
       },
       "userCRUD": {
         "approveQualityCheck": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "approveWorkOrders": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "configureAssets": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "configureItems": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "configureLots": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "configureMaintenance": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "configureProcedures": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "configureQuality": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "configureSecurity": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "configureWorkOrders": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "editOperations": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "enterQualityCheck": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "enterWorkOrders": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "isGatewayAdmin": true,
         "operateAssets": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "scheduleOperations": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "scheduleShifts": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         }
       },
@@ -423,7 +472,7 @@
         "$": [
           "ds",
           192,
-          1797423529793
+          1797514098372
         ],
         "$columns": [
           {
@@ -920,7 +969,7 @@
             "props": {
               "params": {
                 "dates": {
-                  "selectedRange": "Today"
+                  "selectedRange": "Last Week"
                 },
                 "value": {
                   "display": {
@@ -1105,7 +1154,6 @@
           "name": "flxCntSelection"
         },
         "position": {
-          "display": false,
           "shrink": 0
         },
         "props": {
@@ -2253,7 +2301,7 @@
                       },
                       "viewParams": {},
                       "viewPath": "",
-                      "visible": true,
+                      "visible": false,
                       "width": 30
                     },
                     {
