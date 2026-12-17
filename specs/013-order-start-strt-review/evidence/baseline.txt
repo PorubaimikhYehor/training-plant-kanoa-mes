@@ -1,0 +1,11 @@
+# Spec 013 baseline (T001) - sha256 + JSON-parse OK for all six files
+610caa02deb42f416964ca63926961416b78937cfee44d0e1d9ef83574588605  services/ignition/projects/kanoaCustomCore/com.inductiveautomation.perspective/views/training/receivingOrdersSchedule/view.json
+ff6fe6105341f56670967a5ad5197ede6ddb9879fd5d379c0c1c74691c96a77e  services/ignition/projects/kanoaCustomCore/com.inductiveautomation.perspective/views/training/receivingOrdersSchedule/resource.json
+78272bb464878d6da501ea559208acc499ad92e9f7750e02897feb6763db77bc  services/ignition/projects/kanoaCustomCore/com.inductiveautomation.perspective/views/training/receiveMaterial/view.json
+04f2ebe34da7b3a5176e7d3e5c472d604319ef2fe36287478320083b43d46bcf  services/ignition/projects/kanoaCustomCore/com.inductiveautomation.perspective/views/training/receiveMaterial/resource.json
+22dfe323e39be346d14c926cd85dc57bb3bcf1eceebbddb2928ec36af61c1de0  services/ignition/projects/kanoaCustomCore/com.inductiveautomation.perspective/views/components/lotOperationEditor/view.json
+0016fdd725b865cecb7a1c256a4df44b7b7fb6ec1d7c3781dd4b55e6f1366283  services/ignition/projects/kanoaCustomCore/com.inductiveautomation.perspective/views/components/lotOperationEditor/resource.json
+
+Excluded pre-existing Gateway churn in git status (not touched by this feature):
+# services/ignition/config/resources/core/com.cirruslink.mqtt.engine.gateway/**,
+# tag-provider MQTT Engine/kanoaMES config+resource, translations/resource.json

@@ -6,6 +6,7 @@
     "order": {},
     "orderLotCount": 0,
     "orderNotes": null,
+    "readOnly": false,
     "receivedQtyKg": 0,
     "result": null,
     "scheduledStart": null,
@@ -21,7 +22,7 @@
     "system": {
       "onStartup": {
         "config": {
-          "script": "\tself.custom.loading \u003d True\n\tself.custom.errorMessage \u003d \u0027\u0027\n\tself.custom.result \u003d None\n\tself.custom.actualQtyKg \u003d None\n\ttry:\n\t\tparams \u003d self.params.value or {}\n\t\torder \u003d params.get(\u0027order\u0027) or {}\n\t\tworkOrderId \u003d params.get(\u0027workOrderId\u0027) or order.get(\u0027workOrderId\u0027)\n\t\tself.custom.scheduledStart \u003d params.get(\u0027scheduledStart\u0027)\n\t\tself.custom.orderNotes \u003d params.get(\u0027orderNotes\u0027)\n\t\tif not order and workOrderId is not None:\n\t\t\torderResult \u003d custom.ops.receiving.getReceivingOrder(workOrderId)\n\t\t\tif orderResult.get(\u0027status\u0027) \u003d\u003d \u0027SUCCESS\u0027:\n\t\t\t\torder \u003d orderResult.get(\u0027data\u0027, {}).get(\u0027order\u0027, {})\n\t\t\telse:\n\t\t\t\tself.custom.errorMessage \u003d orderResult.get(\u0027message\u0027, \u0027Order is not eligible.\u0027)\n\t\tself.custom.order \u003d order\n\t\tif workOrderId is None:\n\t\t\tself.custom.errorMessage \u003d \u0027No eligible order was selected. Return to the schedule and select an order.\u0027\n\t\t\treturn\n\t\tif not self.custom.orderNotes:\n\t\t\ttry:\n\t\t\t\torderRows \u003d system.kanoa.order.getProductionOrders({\u0027workOrderId\u0027: workOrderId, \u0027ignoreActualQty\u0027: True})\n\t\t\t\tself.custom.orderNotes \u003d system.kanoa.utilities.getFieldValue(\u0027note\u0027, orderRows)\n\t\t\texcept Exception as notesExc:\n\t\t\t\tcustom.ops.receiving.getLogger().error(\u0027Receive Material notes load failed: %s\u0027 % str(notesExc))\n\t\tassetsResult \u003d custom.ops.receiving.getReceivingAssets()\n\t\tif assetsResult.get(\u0027status\u0027) \u003d\u003d \u0027SUCCESS\u0027:\n\t\t\tassets \u003d assetsResult.get(\u0027data\u0027, {})\n\t\t\tself.custom.truckOptions \u003d [{\u0027label\u0027: a.get(\u0027assetPath\u0027) or a.get(\u0027assetName\u0027), \u0027value\u0027: a.get(\u0027assetId\u0027)} for a in assets.get(\u0027trucks\u0027, [])]\n\t\t\tself.custom.tankOptions \u003d [{\u0027label\u0027: a.get(\u0027assetPath\u0027) or a.get(\u0027assetName\u0027), \u0027value\u0027: a.get(\u0027assetId\u0027)} for a in assets.get(\u0027tanks\u0027, [])]\n\t\telse:\n\t\t\tself.custom.errorMessage \u003d assetsResult.get(\u0027message\u0027, \u0027Receiving assets could not be loaded.\u0027)\n\t\tqtyResult \u003d custom.ops.receiving.getReceivedQtyForOrder(workOrderId)\n\t\tif qtyResult.get(\u0027status\u0027) \u003d\u003d \u0027SUCCESS\u0027:\n\t\t\tself.custom.receivedQtyKg \u003d qtyResult.get(\u0027data\u0027, {}).get(\u0027receivedQtyKg\u0027, 0)\n\t\t\ttry:\n\t\t\t\ttargetQty \u003d float(self.custom.order.get(\u0027targetQty\u0027))\n\t\t\texcept (TypeError, ValueError):\n\t\t\t\ttargetQty \u003d None\n\t\t\tif targetQty is not None and targetQty \u003e 0:\n\t\t\t\tremaining \u003d max(0, targetQty - float(self.custom.receivedQtyKg or 0))\n\t\t\t\tself.custom.actualQtyKg \u003d remaining\n\t\t\t\tif remaining \u003c\u003d 0:\n\t\t\t\t\tself.custom.errorMessage \u003d \u0027This order is fully received. No further receipt can be recorded.\u0027\n\t\t\telse:\n\t\t\t\tself.custom.errorMessage \u003d \u0027The order target quantity is unavailable or not greater than zero. Receiving is blocked until a supervisor corrects the order.\u0027\n\t\telse:\n\t\t\tself.custom.receivedQtyKg \u003d None\n\t\t\tself.custom.errorMessage \u003d qtyResult.get(\u0027message\u0027, \u0027Receipt history could not be loaded. Do not retry until the order is reconciled.\u0027)\n\texcept Exception as exc:\n\t\tcustom.ops.receiving.getLogger().error(\u0027Receive Material startup failed: %s\u0027 % str(exc))\n\t\tself.custom.errorMessage \u003d \u0027Could not load the selected order or receiving data. Return to the schedule or contact a supervisor.\u0027\n\tfinally:\n\t\tself.custom.loading \u003d False"
+          "script": "\tself.custom.loading \u003d True\n\tself.custom.errorMessage \u003d \u0027\u0027\n\tself.custom.result \u003d None\n\tself.custom.actualQtyKg \u003d None\n\tself.custom.readOnly \u003d False\n\ttry:\n\t\tparams \u003d self.params.value or {}\n\t\torder \u003d params.get(\u0027order\u0027) or {}\n\t\tworkOrderId \u003d params.get(\u0027workOrderId\u0027) or order.get(\u0027workOrderId\u0027)\n\t\tself.custom.scheduledStart \u003d params.get(\u0027scheduledStart\u0027)\n\t\tself.custom.orderNotes \u003d params.get(\u0027orderNotes\u0027)\n\t\tif workOrderId is not None:\n\t\t\t# Canonical eligibility/access mode always wins over the param-carried order (feature 013).\n\t\t\torderResult \u003d custom.ops.receiving.getReceivingOrder(workOrderId)\n\t\t\tif orderResult.get(\u0027status\u0027) \u003d\u003d \u0027SUCCESS\u0027:\n\t\t\t\torder \u003d orderResult.get(\u0027data\u0027, {}).get(\u0027order\u0027, {})\n\t\t\t\tself.custom.readOnly \u003d orderResult.get(\u0027data\u0027, {}).get(\u0027accessMode\u0027) \u003d\u003d \u0027review\u0027\n\t\t\telse:\n\t\t\t\tself.custom.errorMessage \u003d orderResult.get(\u0027message\u0027, \u0027Order is not eligible.\u0027)\n\t\t\t\torder \u003d {}\n\t\tself.custom.order \u003d order\n\t\tif workOrderId is None:\n\t\t\tself.custom.errorMessage \u003d \u0027No eligible order was selected. Return to the schedule and select an order.\u0027\n\t\t\treturn\n\t\tif not self.custom.orderNotes:\n\t\t\ttry:\n\t\t\t\torderRows \u003d system.kanoa.order.getProductionOrders({\u0027workOrderId\u0027: workOrderId, \u0027ignoreActualQty\u0027: True})\n\t\t\t\tself.custom.orderNotes \u003d system.kanoa.utilities.getFieldValue(\u0027note\u0027, orderRows)\n\t\t\texcept Exception as notesExc:\n\t\t\t\tcustom.ops.receiving.getLogger().error(\u0027Receive Material notes load failed: %s\u0027 % str(notesExc))\n\t\tassetsResult \u003d custom.ops.receiving.getReceivingAssets()\n\t\tif assetsResult.get(\u0027status\u0027) \u003d\u003d \u0027SUCCESS\u0027:\n\t\t\tassets \u003d assetsResult.get(\u0027data\u0027, {})\n\t\t\tself.custom.truckOptions \u003d [{\u0027label\u0027: a.get(\u0027assetPath\u0027) or a.get(\u0027assetName\u0027), \u0027value\u0027: a.get(\u0027assetId\u0027)} for a in assets.get(\u0027trucks\u0027, [])]\n\t\t\tself.custom.tankOptions \u003d [{\u0027label\u0027: a.get(\u0027assetPath\u0027) or a.get(\u0027assetName\u0027), \u0027value\u0027: a.get(\u0027assetId\u0027)} for a in assets.get(\u0027tanks\u0027, [])]\n\t\telse:\n\t\t\tself.custom.errorMessage \u003d assetsResult.get(\u0027message\u0027, \u0027Receiving assets could not be loaded.\u0027)\n\t\tqtyResult \u003d custom.ops.receiving.getReceivedQtyForOrder(workOrderId)\n\t\tif qtyResult.get(\u0027status\u0027) \u003d\u003d \u0027SUCCESS\u0027:\n\t\t\tself.custom.receivedQtyKg \u003d qtyResult.get(\u0027data\u0027, {}).get(\u0027receivedQtyKg\u0027, 0)\n\t\t\ttry:\n\t\t\t\ttargetQty \u003d float(self.custom.order.get(\u0027targetQty\u0027))\n\t\t\texcept (TypeError, ValueError):\n\t\t\t\ttargetQty \u003d None\n\t\t\tif targetQty is not None and targetQty \u003e 0:\n\t\t\t\tremaining \u003d max(0, targetQty - float(self.custom.receivedQtyKg or 0))\n\t\t\t\tif self.custom.readOnly:\n\t\t\t\t\tself.custom.actualQtyKg \u003d float(self.custom.receivedQtyKg or 0)\n\t\t\t\telse:\n\t\t\t\t\tself.custom.actualQtyKg \u003d remaining\n\t\t\t\t\tif remaining \u003c\u003d 0:\n\t\t\t\t\t\tself.custom.errorMessage \u003d \u0027This order is fully received. No further receipt can be recorded.\u0027\n\t\t\telse:\n\t\t\t\tif not self.custom.readOnly:\n\t\t\t\t\tself.custom.errorMessage \u003d \u0027The order target quantity is unavailable or not greater than zero. Receiving is blocked until a supervisor corrects the order.\u0027\n\t\telse:\n\t\t\tself.custom.receivedQtyKg \u003d None\n\t\t\tself.custom.errorMessage \u003d qtyResult.get(\u0027message\u0027, \u0027Receipt history could not be loaded. Do not retry until the order is reconciled.\u0027)\n\texcept Exception as exc:\n\t\tcustom.ops.receiving.getLogger().error(\u0027Receive Material startup failed: %s\u0027 % str(exc))\n\t\tself.custom.errorMessage \u003d \u0027Could not load the selected order or receiving data. Return to the schedule or contact a supervisor.\u0027\n\tfinally:\n\t\tself.custom.loading \u003d False"
         },
         "scope": "G",
         "type": "script"
@@ -590,6 +591,15 @@
               "overlayOptOut": true,
               "type": "property"
             }
+          },
+          "props.params.readOnly": {
+            "binding": {
+              "config": {
+                "path": "view.custom.readOnly"
+              },
+              "overlayOptOut": true,
+              "type": "property"
+            }
           }
         },
         "props": {
@@ -597,6 +607,7 @@
             "itemId": null,
             "itemUnitId": null,
             "lotOperationName": "Receive",
+            "readOnly": false,
             "serialName": "RCV",
             "value": {
               "lotId": null,
@@ -809,14 +820,15 @@
                     "struct": {
                       "received": "{view.custom.receivedQtyKg}",
                       "submitting": "{view.custom.submitting}",
-                      "target": "{view.custom.order.targetQty}"
+                      "target": "{view.custom.order.targetQty}",
+                      "readOnly": "{view.custom.readOnly}"
                     },
                     "waitOnAll": true
                   },
                   "overlayOptOut": true,
                   "transforms": [
                     {
-                      "code": "\tif value[\u0027submitting\u0027]: return False\n\tif value[\u0027received\u0027] is None: return False\n\ttry:\n\t\ttarget \u003d float(value[\u0027target\u0027])\n\texcept (TypeError, ValueError):\n\t\treturn False\n\tif target \u003c\u003d 0: return False\n\treturn float(value[\u0027received\u0027] or 0) \u003c target",
+                      "code": "\tif value[\u0027submitting\u0027]: return False\n\tif value.get(\u0027readOnly\u0027): return False\n\tif value[\u0027received\u0027] is None: return False\n\ttry:\n\t\ttarget \u003d float(value[\u0027target\u0027])\n\texcept (TypeError, ValueError):\n\t\treturn False\n\tif target \u003c\u003d 0: return False\n\treturn float(value[\u0027received\u0027] or 0) \u003c target",
                       "type": "script"
                     }
                   ],
@@ -903,9 +915,21 @@
               "position.display": {
                 "binding": {
                   "config": {
-                    "expression": "{view.custom.orderLotCount} \u003e 0 \u0026\u0026 !isNull({view.custom.tankAssetId})"
+                    "struct": {
+                      "readOnly": "{view.custom.readOnly}",
+                      "lotCount": "{view.custom.orderLotCount}",
+                      "tank": "{view.custom.tankAssetId}"
+                    },
+                    "waitOnAll": true
                   },
-                  "type": "expr"
+                  "overlayOptOut": true,
+                  "transforms": [
+                    {
+                      "code": "\treturn (not value[\u0027readOnly\u0027]) and (value[\u0027lotCount\u0027] or 0) \u003e 0 and value[\u0027tank\u0027] is not None",
+                      "type": "script"
+                    }
+                  ],
+                  "type": "expr-struct"
                 }
               },
               "props.enabled": {
@@ -1023,7 +1047,7 @@
         {
           "messageType": "receivingTankSelected",
           "pageScope": true,
-          "script": "\tselection \u003d payload.get(\u0027selection\u0027) or []\n\tif len(selection) \u003d\u003d 0:\n\t\tself.view.custom.tankAssetId \u003d None\n\t\tself.view.custom.tankPath \u003d None\n\t\treturn\n\tvalue \u003d selection[0].get(\u0027value\u0027) or {}\n\tassetId \u003d value.get(\u0027assetId\u0027)\n\tif assetId is None or unicode(assetId).strip() \u003d\u003d \u0027\u0027:\n\t\tself.view.custom.tankAssetId \u003d None\n\t\tself.view.custom.tankPath \u003d None\n\t\tself.view.custom.errorMessage \u003d \u0027Select a Storage Location, not a folder.\u0027\n\t\tsystem.perspective.sendMessage(\u0027clearSelection\u0027, {\u0027selectorId\u0027: payload.get(\u0027selectorId\u0027)})\n\t\treturn\n\tself.view.custom.tankAssetId \u003d assetId\n\tself.view.custom.tankPath \u003d value.get(\u0027path\u0027) or value.get(\u0027assetPath\u0027)\n\tself.view.custom.errorMessage \u003d \u0027\u0027\n\treturn",
+          "script": "\tif self.view.custom.readOnly:\n\t\tsystem.perspective.sendMessage(\u0027clearSelection\u0027, {\u0027selectorId\u0027: payload.get(\u0027selectorId\u0027)})\n\t\treturn\n\tselection \u003d payload.get(\u0027selection\u0027) or []\n\tif len(selection) \u003d\u003d 0:\n\t\tself.view.custom.tankAssetId \u003d None\n\t\tself.view.custom.tankPath \u003d None\n\t\treturn\n\tvalue \u003d selection[0].get(\u0027value\u0027) or {}\n\tassetId \u003d value.get(\u0027assetId\u0027)\n\tif assetId is None or unicode(assetId).strip() \u003d\u003d \u0027\u0027:\n\t\tself.view.custom.tankAssetId \u003d None\n\t\tself.view.custom.tankPath \u003d None\n\t\tself.view.custom.errorMessage \u003d \u0027Select a Storage Location, not a folder.\u0027\n\t\tsystem.perspective.sendMessage(\u0027clearSelection\u0027, {\u0027selectorId\u0027: payload.get(\u0027selectorId\u0027)})\n\t\treturn\n\tself.view.custom.tankAssetId \u003d assetId\n\tself.view.custom.tankPath \u003d value.get(\u0027path\u0027) or value.get(\u0027assetPath\u0027)\n\tself.view.custom.errorMessage \u003d \u0027\u0027\n\treturn",
           "sessionScope": false,
           "viewScope": false
         },

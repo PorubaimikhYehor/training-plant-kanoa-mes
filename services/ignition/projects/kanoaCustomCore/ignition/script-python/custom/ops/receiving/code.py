@@ -369,23 +369,156 @@ def getScheduledReceivingOrders(startDate, endDate):
 
 
 def getReceivingOrder(workOrderId):
-	"""Reload canonical order data and confirm it is eligible for receiving.
+	"""Reload canonical order data and resolve Receive Material access mode.
+
+	Access modes (feature 013): In Progress opens editable ('edit'); Closed
+	opens read-only for review ('review'); Scheduled/Released must be
+	started from the schedule via startReceivingOrder first and do not open
+	directly; every other status is not eligible.
 
 	Args:
 		workOrderId (int): Stable Kanoa production order identifier.
 	Returns:
-		dict: Shared result with canonical read-only order fields.
+		dict: Shared result with canonical read-only order fields and, on
+			SUCCESS, data['accessMode'] ('edit' or 'review').
 	Updated:
 		2026-11-13: Initial implementation.
+		2026-12-17: Closed review mode and edit/review accessMode (feature 013).
 	"""
 	order = _getOrder(workOrderId)
 	if not order:
 		return makeResult('NOT_ELIGIBLE', 'This receiving order no longer exists. Refresh the schedule.')
-	if order.get('workOrderStatusName') not in ('Scheduled', 'In Progress'):
+	statusName = order.get('workOrderStatusName')
+	if statusName == 'In Progress':
+		accessMode = 'edit'
+	elif statusName == 'Closed':
+		accessMode = 'review'
+	elif statusName in ('Scheduled', 'Released'):
+		return makeResult(
+			'NOT_ELIGIBLE',
+			'This order has not been started. Return to the schedule and Confirm it to begin receiving.'
+		)
+	else:
 		return makeResult('NOT_ELIGIBLE', 'This order is no longer eligible for receiving.')
 
 	orderSummary = _orderSummary(order)
-	return makeResult('SUCCESS', 'Receiving order loaded.', {'order': orderSummary})
+	return makeResult('SUCCESS', 'Receiving order loaded.', {'order': orderSummary, 'accessMode': accessMode})
+
+
+def startReceivingOrder(workOrderId, authUser):
+	"""Start, resume, or open for review one order selected on the schedule.
+
+	Single entry point behind the schedule Confirm button. The canonical
+	order is reloaded under the per-order lock and branched on its current
+	status (the selected schedule row is never trusted): Scheduled/Released
+	orders are persisted to In Progress (verified by reload) and, for
+	ERP_MQTT orders, published as one header-only STRT via
+	custom.erp.mqtt.publishStartOnce; In Progress orders resume unchanged;
+	Closed orders open read-only ('review'); every other status is blocked.
+	STRT failure never rolls the transition back (fail-soft): the caller is
+	told via data['strtStatus'] and the retry timer completes delivery.
+
+	Args:
+		workOrderId (int): Stable Kanoa production order identifier.
+		authUser (dict): Authenticated Perspective session user.
+	Returns:
+		dict: Shared result. On SUCCESS, data holds workOrderId, orderNumber,
+			order (fresh summary), accessMode ('edit' or 'review'),
+			transitioned (bool), and strtStatus ('SENT', 'PENDING',
+			'ALREADY_SENT', 'SKIPPED_NOT_ERP', or 'NONE').
+	Updated:
+		2026-12-17: Initial implementation (feature 013).
+	"""
+	try:
+		workOrderId = int(workOrderId)
+	except (TypeError, ValueError):
+		return makeResult('VALIDATION_ERROR', 'Select an order from the schedule first.')
+	try:
+		userId = getAuthenticatedUserId(authUser)
+	except Exception as exc:
+		return makeResult('AUTHENTICATION_ERROR', str(exc))
+
+	lock = _acquireOrderLock(workOrderId)
+	try:
+		try:
+			order = _getOrder(workOrderId)
+			if not order:
+				return makeResult('NOT_ELIGIBLE', 'This receiving order no longer exists. Refresh the schedule.')
+			data = {
+				'workOrderId': workOrderId,
+				'orderNumber': order.get('workOrderName'),
+				'order': None,
+				'accessMode': None,
+				'transitioned': False,
+				'strtStatus': 'NONE'
+			}
+			statusName = order.get('workOrderStatusName')
+			getLogger().info('Start start workOrderId=%s orderNumber=%s status=%s userId=%s' %
+				(workOrderId, data['orderNumber'], statusName, userId))
+
+			if statusName in ('Scheduled', 'Released'):
+				try:
+					inProgressId = system.kanoa.utilities.getFieldValue('workOrderStatusId',
+						system.kanoa.order.getProductionOrderStates({'workOrderStatusName': 'In Progress'}))
+				except Exception as exc:
+					getLogger().error('Start In Progress status lookup failed workOrderId=%s: %s' % (workOrderId, str(exc)))
+					return makeResult('CONFIGURATION_ERROR', 'The In Progress order status could not be verified in Kanoa. Ask a supervisor before starting this order.', data)
+				if inProgressId is None:
+					getLogger().error('Start In Progress status is missing in Kanoa workOrderId=%s' % workOrderId)
+					return makeResult('CONFIGURATION_ERROR', 'The In Progress order status is missing in Kanoa. Ask a supervisor before starting this order.', data)
+				try:
+					system.kanoa.order.updateProductionOrderField(workOrderId, 'workOrderStatusId', inProgressId, userId)
+				except Exception as exc:
+					getLogger().error('Start status write failed workOrderId=%s: %s' % (workOrderId, str(exc)))
+					return makeResult('ERROR', 'This order could not be started. Refresh the schedule or ask a supervisor.', data)
+				reloaded = _getOrder(workOrderId)
+				if not reloaded or reloaded.get('workOrderStatusName') != 'In Progress':
+					getLogger().error('Start status not applied workOrderId=%s status=%s' %
+						(workOrderId, reloaded.get('workOrderStatusName') if reloaded else None))
+					return makeResult('ERROR', 'This order could not be started (status not updated). Refresh the schedule or ask a supervisor.', data)
+				data['transitioned'] = True
+				data['accessMode'] = 'edit'
+				data['order'] = _orderSummary(reloaded)
+				try:
+					strtResult = custom.erp.mqtt.publishStartOnce(workOrderId)
+					strtStatus = strtResult.get('status') if strtResult else None
+					if strtStatus == 'SUCCESS':
+						data['strtStatus'] = 'SENT'
+					elif strtStatus == 'ALREADY_SENT':
+						data['strtStatus'] = 'ALREADY_SENT'
+					elif strtStatus == 'NOT_ELIGIBLE':
+						data['strtStatus'] = 'SKIPPED_NOT_ERP'
+					else:
+						data['strtStatus'] = 'PENDING'
+				except Exception as exc:
+					getLogger().error('STRT publish hook failed workOrderId=%s: %s' % (workOrderId, str(exc)))
+					data['strtStatus'] = 'PENDING'
+				getLogger().info('Start outcome workOrderId=%s orderNumber=%s transitioned=True accessMode=edit strtStatus=%s status=SUCCESS' %
+					(workOrderId, data['orderNumber'], data['strtStatus']))
+				return makeResult('SUCCESS', 'Order %s started.' % data['orderNumber'], data)
+
+			if statusName == 'In Progress':
+				data['accessMode'] = 'edit'
+				data['order'] = _orderSummary(order)
+				getLogger().info('Start outcome workOrderId=%s orderNumber=%s transitioned=False accessMode=edit strtStatus=NONE status=SUCCESS' %
+					(workOrderId, data['orderNumber']))
+				return makeResult('SUCCESS', 'Receiving order loaded.', data)
+
+			if statusName == 'Closed':
+				data['accessMode'] = 'review'
+				data['order'] = _orderSummary(order)
+				getLogger().info('Start outcome workOrderId=%s orderNumber=%s transitioned=False accessMode=review strtStatus=NONE status=SUCCESS' %
+					(workOrderId, data['orderNumber']))
+				return makeResult('SUCCESS', 'Receiving order loaded.', data)
+
+			getLogger().warn('Start blocked workOrderId=%s orderNumber=%s status=%s' %
+				(workOrderId, data['orderNumber'], statusName))
+			return makeResult('NOT_ELIGIBLE', 'This order is no longer eligible for receiving. Refresh the schedule.', data)
+		except Exception as exc:
+			getLogger().error('startReceivingOrder() failed workOrderId=%s: %s' % (workOrderId, str(exc)))
+			return makeResult('ERROR', 'This order could not be started. Refresh the schedule or ask a supervisor.')
+	finally:
+		_releaseResourceLock(lock)
 
 
 def getReceivingAssets():

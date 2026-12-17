@@ -225,7 +225,14 @@ ERP receiving orders arrive as RECEIVESCHED Rowsets XML over MQTT and MES
 publishes completion confirmations back as RECEIVECONF XML. Transport is
 Cirrus Link MQTT Engine only (pinned module in `services/third-party-modules/`);
 no Paho or other MQTT client library is used. Stage 1 sends **COMP**
-confirmations only — no `STRT` messages are implemented or sent.
+confirmations only (spec 011). Stage 2 (spec 013) adds a header-only **STRT**
+start confirmation: when an operator starts a `Scheduled`/`Released` order
+from the receiving schedule, MES moves it to `In Progress` and, for
+`ERP_MQTT`-sourced orders only, publishes exactly one header-only `STRT`
+RECEIVECONF (zero item rows) on the same confirmations topic, once-only via
+`mqttStrtPending`/`mqttStrtSent` markers with the same loopback-verified
+retry discipline as `COMP`. See
+[`specs/013-order-start-strt-review/contracts/receiveconf-strt-outbound.md`](specs/013-order-start-strt-review/contracts/receiveconf-strt-outbound.md).
 
 Local development uses the internal-only `mosquitto` Compose service
 (`tcp://mosquitto:1883` from the `kanoa` container, auth on, TLS off). The
@@ -237,7 +244,7 @@ gitignored `.env` and are never committed. For non-local brokers set
 | Purpose | Env var | Default topic |
 | --- | --- | --- |
 | Inbound ERP orders (RECEIVESCHED) | `MQTT_TOPIC_ORDERS` | `training-plant/erp/receiving/orders` |
-| Outbound confirmations (RECEIVECONF COMP) | `MQTT_TOPIC_CONFIRMATIONS` | `training-plant/erp/receiving/confirmations` |
+| Outbound confirmations (RECEIVECONF COMP and STRT) | `MQTT_TOPIC_CONFIRMATIONS` | `training-plant/erp/receiving/confirmations` |
 | Dead-letter rejected inbound messages | `MQTT_TOPIC_DLQ` | `training-plant/erp/receiving/dlq` |
 
 QoS is 1 for subscribe and publish (`MQTT_QOS`); duplicate QoS 1 deliveries
@@ -301,6 +308,10 @@ project Gateway Event Scripts (plain `.py` resources in `kanoaCustomCore`):
 - Successful close in `custom.ops.receiving.confirmOrderReceipt` calls
   `custom.erp.mqtt.publishCompletionOnce(workOrderId)`; the operator-visible
   result is unchanged.
+- Verified start in `custom.ops.receiving.startReceivingOrder` (schedule
+  btnConfirm) calls `custom.erp.mqtt.publishStartOnce(workOrderId)` after the
+  order reloads as `In Progress`; failure is fail-soft (warning + pending
+  retry by the same timer) and never blocks the operator.
 
 All MES reads/writes go through `system.kanoa.*`; inbound line identifiers and
 COMP markers are Kanoa production order metadata.

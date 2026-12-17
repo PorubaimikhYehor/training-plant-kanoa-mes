@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Rowsets>
+  <Header>
+    <MessageID>strt-fixture-013</MessageID>
+    <MessageType>RECEIVECONF</MessageType>
+  </Header>
+  <ReceivingOrderHeader>
+    <ReceivingOrderHeader_Columns>
+      <Column Description="" MaxRange="1" MinRange="0" Name="MessageID" SQLDataType="1" SourceColumn="MessageID" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="Status" SQLDataType="1" SourceColumn="Status" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="RcvngOrderNum" SQLDataType="1" SourceColumn="RcvngOrderNum" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="RcvngOrderType" SQLDataType="1" SourceColumn="RcvngOrderType" />
+      <Column Description="DeliveryOrderNum" MaxRange="1" MinRange="0" Name="DeliveryOrderNum" SQLDataType="1" SourceColumn="DeliveryOrderNum" />
+      <Column Description="ReceivingPoint" MaxRange="1" MinRange="0" Name="ReceivingPoint" SQLDataType="1" SourceColumn="ReceivingPoint" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="VendorNum" SQLDataType="1" SourceColumn="VendorNum" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="VendorName1" SQLDataType="1" SourceColumn="VendorName1" />
+      <Column Description="VehicleID" MaxRange="1" MinRange="0" Name="VehicleID" SQLDataType="1" SourceColumn="VehicleID" />
+      <Column Description="ShippedFrom" MaxRange="1" MinRange="0" Name="ShippedFrom" SQLDataType="1" SourceColumn="ShippedFrom" />
+    </ReceivingOrderHeader_Columns>
+    <ReceivingOrderHeader_Row>
+      <MessageID>strt-fixture-013</MessageID>
+      <Status>STRT</Status>
+      <RcvngOrderNum>TST_RCV_013_COMP</RcvngOrderNum>
+      <RcvngOrderType>PO</RcvngOrderType>
+      <DeliveryOrderNum>4500001234</DeliveryOrderNum>
+      <ReceivingPoint />
+      <VendorNum />
+      <VendorName1 />
+      <VehicleID />
+      <ShippedFrom />
+    </ReceivingOrderHeader_Row>
+    <Table>ReceivingOrderHeader</Table>
+  </ReceivingOrderHeader>
+  <ReceivingOrderItems>
+    <ReceivingOrderItems_Columns>
+      <Column Description="" MaxRange="1" MinRange="0" Name="MessageID" SQLDataType="1" SourceColumn="MessageID" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="DeliveryOrderNum" SQLDataType="1" SourceColumn="DeliveryOrderNum" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="DeliveryOrderItem" SQLDataType="1" SourceColumn="DeliveryOrderItem" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="RcvngOrderNum" SQLDataType="1" SourceColumn="RcvngOrderNum" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="RcvngOrderItemNum" SQLDataType="1" SourceColumn="RcvngOrderItemNum" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="TotalQuantity" SQLDataType="1" SourceColumn="TotalQuantity" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="UOM" SQLDataType="1" SourceColumn="UOM" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="SAPMaterialNumber" SQLDataType="1" SourceColumn="SAPMaterialNumber" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="SAPMaterialDescription" SQLDataType="1" SourceColumn="SAPMaterialDescription" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="Plant" SQLDataType="1" SourceColumn="Plant" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="SAPStorageLocation" SQLDataType="1" SourceColumn="SAPStorageLocation" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="SAPBatchID" SQLDataType="1" SourceColumn="SAPBatchID" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="TransportationGroup" SQLDataType="1" SourceColumn="TransportationGroup" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="ManufacturingDate" SQLDataType="1" SourceColumn="ManufacturingDate" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="ShelfLifeExpiryDate" SQLDataType="1" SourceColumn="ShelfLifeExpiryDate" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="RequestedDeliveryDate" SQLDataType="1" SourceColumn="RequestedDeliveryDate" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="RequestedDeliveryDateTime" SQLDataType="1" SourceColumn="RequestedDeliveryDateTime" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="Inco1" SQLDataType="1" SourceColumn="Inco1" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="Inco2" SQLDataType="1" SourceColumn="Inco2" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="ShippingCondition" SQLDataType="1" SourceColumn="ShippingCondition" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="FreightOrder" SQLDataType="1" SourceColumn="FreightOrder" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="FreightOrderItem" SQLDataType="1" SourceColumn="FreightOrderItem" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="ScheduleAppointment" SQLDataType="1" SourceColumn="ScheduleAppointment" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="CarrierId" SQLDataType="1" SourceColumn="CarrierId" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="CarrierName" SQLDataType="1" SourceColumn="CarrierName" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="MeansOfTransport" SQLDataType="1" SourceColumn="MeansOfTransport" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="ItemDeliveryDate" SQLDataType="1" SourceColumn="ItemDeliveryDate" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="ModeOfTransport" SQLDataType="1" SourceColumn="ModeOfTransport" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="ItemStatus" SQLDataType="1" SourceColumn="ItemStatus" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="GoodsReceivedQty" SQLDataType="1" SourceColumn="GoodsReceivedQty" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="DeliveryComplete" SQLDataType="1" SourceColumn="DeliveryComplete" />
+      <Column Description="" MaxRange="1" MinRange="0" Name="ReturnItem" SQLDataType="1" SourceColumn="ReturnItem" />
+    </ReceivingOrderItems_Columns>
+    <Table>ReceivingOrderItems</Table>
+  </ReceivingOrderItems>
+  <ReceivingOrderText>
+    <ReceivingOrderText_Columns>
+      <Column Description="MessageID" MaxRange="1" MinRange="0" Name="MessageID" SQLDataType="1" SourceColumn="MessageID" />
+      <Column Description="RcvngOrderNum" MaxRange="1" MinRange="0" Name="RcvngOrderNum" SQLDataType="1" SourceColumn="RcvngOrderNum" />
+      <Column Description="RcvngOrderItemNum " MaxRange="1" MinRange="0" Name="RcvngOrderItemNum " SQLDataType="1" SourceColumn="RcvngOrderItemNum " />
+      <Column Description="DeliveryOrderNum" MaxRange="1" MinRange="0" Name="DeliveryOrderNum" SQLDataType="1" SourceColumn="DeliveryOrderNum" />
+      <Column Description="DeliveryOrderItem" MaxRange="1" MinRange="0" Name="DeliveryOrderItem" SQLDataType="1" SourceColumn="DeliveryOrderItem" />
+      <Column Description="TextID" MaxRange="1" MinRange="0" Name="TextID" SQLDataType="1" SourceColumn="TextID" />
+      <Column Description="TextDescription" MaxRange="1" MinRange="0" Name="TextDescription" SQLDataType="1" SourceColumn="TextDescription" />
+      <Column Description="TextValue" MaxRange="1" MinRange="0" Name="TextValue" SQLDataType="1" SourceColumn="TextValue" />
+    </ReceivingOrderText_Columns>
+    <Table>ReceivingOrderText</Table>
+  </ReceivingOrderText>
+</Rowsets>
