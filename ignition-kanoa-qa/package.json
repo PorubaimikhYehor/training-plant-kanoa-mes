@@ -1,0 +1,42 @@
+{
+  "name": "ignition-kanoa-qa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "End-to-end QA framework for Ignition Perspective + Kanoa MES (see README.md)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint config src tests scripts playwright.config.ts",
+    "format:check": "prettier --check config src tests scripts playwright.config.ts README.md",
+    "format": "prettier --write config src tests scripts playwright.config.ts README.md",
+    "test": "playwright test",
+    "test:smoke": "playwright test tests/smoke",
+    "test:platform": "playwright test tests/platform",
+    "test:kanoa": "playwright test tests/kanoa",
+    "test:custom": "playwright test tests/custom",
+    "test:api": "playwright test tests/api",
+    "test:database": "playwright test tests/database",
+    "test:db": "playwright test tests/database",
+    "test:visual": "playwright test tests/visual",
+    "health-check": "tsx scripts/health-check.ts",
+    "seed-test-data": "tsx scripts/seed-test-data.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@playwright/test": "1.66.0",
+    "@types/mssql": "^12.3.2",
+    "@types/node": "^26.6.12",
+    "eslint": "^9.39.0",
+    "eslint-plugin-playwright": "^2.12.3",
+    "prettier": "^3.6.2",
+    "tsx": "^4.20.3",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.76.0"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "mssql": "12.8.8"
+  }
+}

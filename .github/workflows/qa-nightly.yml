@@ -1,0 +1,66 @@
+name: QA Nightly Regression
+
+# Full non-destructive regression (no @write suites). Network-gated exactly
+# like qa-smoke.yml — preflight fails loudly when unreachable.
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+jobs:
+  regression:
+    runs-on: ${{ vars.QA_RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ignition-kanoa-qa/package-lock.json
+      - name: Preflight — Gateway must be reachable
+        env:
+          QA_GATEWAY_URL: ${{ vars.QA_GATEWAY_URL }}
+        run: |
+          if [ -z "$QA_GATEWAY_URL" ]; then
+            echo "::error::QA_GATEWAY_URL is not set; nightly QA cannot reach the Gateway."
+            exit 1
+          fi
+          curl -fsS --max-time 15 "$QA_GATEWAY_URL/" >/dev/null || {
+            echo "::error::Ignition Gateway unreachable at $QA_GATEWAY_URL."
+            exit 1
+          }
+      - name: Install QA dependencies
+        working-directory: ignition-kanoa-qa
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install chromium
+      - name: Full non-destructive regression (smoke, platform, kanoa read paths, custom, api)
+        working-directory: ignition-kanoa-qa
+        env:
+          QA_ENVIRONMENT: ${{ vars.QA_ENVIRONMENT }}
+          QA_GATEWAY_URL: ${{ vars.QA_GATEWAY_URL }}
+          QA_DB_ENABLED: ${{ vars.QA_DB_ENABLED }}
+          QA_DB_HOST: ${{ vars.QA_DB_HOST }}
+          QA_DB_USER: ${{ secrets.QA_DB_USER }}
+          QA_DB_PASSWORD: ${{ secrets.QA_DB_PASSWORD }}
+          QA_USER_ADMIN_USERNAME: ${{ secrets.QA_USER_ADMIN_USERNAME }}
+          QA_USER_ADMIN_PASSWORD: ${{ secrets.QA_USER_ADMIN_PASSWORD }}
+          QA_USER_READONLY_USERNAME: ${{ secrets.QA_USER_READONLY_USERNAME }}
+          QA_USER_READONLY_PASSWORD: ${{ secrets.QA_USER_READONLY_PASSWORD }}
+        run: |
+          npm run test:platform
+          npm run test:smoke
+          npm run test:api
+          npm run test:database
+          # @write workflow suites (tests/kanoa) run only via qa-manual.yml
+          # against an explicitly authorized test environment.
+      - name: Upload QA reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-nightly-reports
+          path: |
+            ignition-kanoa-qa/reports/
+            ignition-kanoa-qa/test-results/
+          if-no-files-found: warn

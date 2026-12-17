@@ -369,3 +369,21 @@ snapshots/thumbnails don’t drift mid-commit.
 | `MQTT_DLQ_ENABLED` / `MQTT_RETRY_INTERVAL_MS` | Dead-letter publishing toggle and COMP retry interval. |
 
 See `.env.example` for the full list and defaults.
+
+## Automated QA (Playwright)
+
+An additive end-to-end QA framework lives in [`ignition-kanoa-qa/`](ignition-kanoa-qa/README.md)
+(Playwright + TypeScript): Gateway health checks, Perspective smoke/workflow
+suites for `kanoaMES`/`kanoaCustom`/`kanoaTablet`, optional read-only SQL
+verification, HTML/JUnit reporting, and a dedicated container runner:
+
+```bash
+podman compose --profile qa up qa     # internal network only, no published ports (Docker: `docker compose --profile qa up qa`)
+# or on the host:
+cd ignition-kanoa-qa && npm ci && npm run test:smoke
+```
+
+> ⚠️ Write-capable tests run only against an explicitly authorized test
+> environment (registry flag + exact URL + `QA_ALLOW_WRITES=true`). Never run
+> them against production. See `ignition-kanoa-qa/README.md` §Safety model.
+> A plain `podman compose up -d` / `docker compose up -d` (no `qa` profile) is unchanged.
