@@ -83,3 +83,9 @@ tailwind/node_modules
 services/ignition/config/com.inductiveautomation.opcua
 services/ignition/config/resources/core/com.inductiveautomation.eam
 services/ignition/config/resources/core/com.inductiveautomation.sfc
+
+# QA framework artifacts (ignition-kanoa-qa/.gitignore is authoritative; kept for safety)
+ignition-kanoa-qa/.auth/
+ignition-kanoa-qa/reports/
+ignition-kanoa-qa/test-results/
+ignition-kanoa-qa/node_modules/

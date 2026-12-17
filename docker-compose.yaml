@@ -136,6 +136,30 @@ services:
       # Remove "proxy" below if you are not using the external Traefik proxy.
       #- proxy
 
+  # Automated QA runner (specs/012-ignition-kanoa-qa). Profile-gated: a plain
+  # `docker compose up` is unchanged. No published ports — reachable only on
+  # the internal default network, talking to `kanoa:8088` / `db:1433`.
+  # Image tag MUST match @playwright/test in ignition-kanoa-qa/package-lock.json.
+  qa:
+    image: mcr.microsoft.com/playwright:v1.66.0-noble
+    profiles: ["qa"]
+    depends_on:
+      kanoa:
+        condition: service_started
+    working_dir: /work/ignition-kanoa-qa
+    volumes:
+      # :Z is required under Podman/SELinux for the bind mount to be readable
+      # in-container (validated 2026-12-17); harmless under Docker.
+      - ./ignition-kanoa-qa:/work/ignition-kanoa-qa:Z
+    env_file:
+      - ./ignition-kanoa-qa/.env
+    environment:
+      # Container-side values win over the host .env.example defaults.
+      QA_ENVIRONMENT: "${QA_ENVIRONMENT:-local-dev-container}"
+      QA_GATEWAY_URL: "http://kanoa:8088"
+      CI: "true"
+    command: ["bash", "-lc", "npm ci --no-audit --no-fund && npx playwright install chromium && npm run test:smoke && npm run test:platform"]
+
 volumes:
   sqldata:
 

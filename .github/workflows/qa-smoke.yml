@@ -1,0 +1,71 @@
+name: QA Smoke
+
+# Network-gated (research.md §10): hosted runners cannot reach a developer's
+# Ignition Gateway. The preflight step fails LOUDLY when the Gateway is
+# unreachable — this job must never silently skip or pass.
+# To make it functional, run on a self-hosted/same-network runner (or a
+# runner that starts the Compose stack) and set: vars.QA_GATEWAY_URL,
+# vars.QA_ENVIRONMENT, secrets QA_USER_*.
+
+on:
+  pull_request:
+    paths:
+      - 'ignition-kanoa-qa/**'
+      - 'services/ignition/**'
+      - 'docker-compose.yaml'
+      - '.github/workflows/qa-smoke.yml'
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ${{ vars.QA_RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ignition-kanoa-qa/package-lock.json
+      - name: Preflight — Gateway must be reachable (fail loudly, never skip)
+        env:
+          QA_GATEWAY_URL: ${{ vars.QA_GATEWAY_URL }}
+        run: |
+          if [ -z "$QA_GATEWAY_URL" ]; then
+            echo "::error::QA_GATEWAY_URL is not set. Configure a same-network/self-hosted runner that can reach the Ignition Gateway (see ignition-kanoa-qa/README.md)."
+            exit 1
+          fi
+          curl -fsS --max-time 15 "$QA_GATEWAY_URL/" >/dev/null || {
+            echo "::error::Ignition Gateway unreachable at $QA_GATEWAY_URL. Aborting instead of silently skipping QA."
+            exit 1
+          }
+      - name: Install QA dependencies
+        working-directory: ignition-kanoa-qa
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install chromium
+      - name: Typecheck + lint
+        working-directory: ignition-kanoa-qa
+        run: |
+          npm run typecheck
+          npm run lint
+      - name: Smoke + platform suites
+        working-directory: ignition-kanoa-qa
+        env:
+          QA_ENVIRONMENT: ${{ vars.QA_ENVIRONMENT }}
+          QA_GATEWAY_URL: ${{ vars.QA_GATEWAY_URL }}
+          QA_USER_ADMIN_USERNAME: ${{ secrets.QA_USER_ADMIN_USERNAME }}
+          QA_USER_ADMIN_PASSWORD: ${{ secrets.QA_USER_ADMIN_PASSWORD }}
+          QA_USER_READONLY_USERNAME: ${{ secrets.QA_USER_READONLY_USERNAME }}
+          QA_USER_READONLY_PASSWORD: ${{ secrets.QA_USER_READONLY_PASSWORD }}
+        run: |
+          npm run test:smoke
+          npm run test:platform
+      - name: Upload QA reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-smoke-reports
+          path: |
+            ignition-kanoa-qa/reports/
+            ignition-kanoa-qa/test-results/
+          if-no-files-found: warn
