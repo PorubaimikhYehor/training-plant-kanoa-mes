@@ -600,6 +600,21 @@
               "overlayOptOut": true,
               "type": "property"
             }
+          },
+          "position.display": {
+            "binding": {
+              "config": {
+                "path": "view.custom.loading"
+              },
+              "overlayOptOut": true,
+              "transforms": [
+                {
+                  "code": "\treturn not value",
+                  "type": "script"
+                }
+              ],
+              "type": "property"
+            }
           }
         },
         "props": {
