@@ -16,6 +16,8 @@ CONFIRMATION_NAMESPACE_NAME = 'ERP Receiving Confirmations'
 CIRRUS_SERVER_SET = 'Default Set'
 COMP_PENDING_META = 'mqttCompPending'
 COMP_SENT_META = 'mqttCompSent'
+STRT_PENDING_META = 'mqttStrtPending'
+STRT_SENT_META = 'mqttStrtSent'
 
 HEADER_COLUMNS_XML = """    <ReceivingOrderHeader_Columns>
       <Column Description="" MaxRange="1" MinRange="0" Name="MessageID" SQLDataType="1" SourceColumn="MessageID" />
@@ -1111,18 +1113,22 @@ def _rowXml(tagValues):
 	return '\n'.join(lines)
 
 
-def buildReceiveconf(headerValues, itemRows):
+def buildReceiveconf(headerValues, itemRows, status='COMP'):
 	"""Build a RECEIVECONF XML document with preserved metadata blocks.
 
 	Args:
 		headerValues (dict): Message id, order number, and status values.
-		itemRows (list): Confirmation rows, one per received lot.
+		itemRows (list): Confirmation rows, one per received lot. May be empty
+			only for the header-only STRT status.
+		status (str): Header status emitted in the header row ('COMP' or 'STRT').
 	Returns:
 		str: UTF-8 XML payload text.
 	Updated:
 		2026-12-15: Initial implementation.
+		2026-12-17: Optional status parameter and header-only (zero-row) items
+			section for STRT (feature 013). Default COMP output is unchanged.
 	"""
-	if not itemRows:
+	if not itemRows and status != 'STRT':
 		raise ValueError('RECEIVECONF requires at least one item row.')
 
 	messageId = _xmlEscape(headerValues.get('MessageID'))
@@ -1137,7 +1143,7 @@ def buildReceiveconf(headerValues, itemRows):
 		HEADER_COLUMNS_XML,
 		'    <ReceivingOrderHeader_Row>',
 		'      <MessageID>%s</MessageID>' % messageId,
-		'      <Status>COMP</Status>',
+		'      <Status>%s</Status>' % _xmlEscape(status),
 		'      <RcvngOrderNum>%s</RcvngOrderNum>' % _xmlEscape(headerValues.get('RcvngOrderNum')),
 		'      <RcvngOrderType>%s</RcvngOrderType>' % _xmlEscape(headerValues.get('RcvngOrderType', 'PO')),
 		'      <DeliveryOrderNum>%s</DeliveryOrderNum>' % _xmlEscape(headerValues.get('DeliveryOrderNum', '')),
@@ -1150,17 +1156,20 @@ def buildReceiveconf(headerValues, itemRows):
 		'    <Table>ReceivingOrderHeader</Table>',
 		'  </ReceivingOrderHeader>',
 		'  <ReceivingOrderItems>',
-		ITEM_COLUMNS_XML,
-		'    <ReceivingOrderItems_Row>',
-		_rowXml(itemRows[0]),
-		'    </ReceivingOrderItems_Row>'
+		ITEM_COLUMNS_XML
 	]
-	for row in itemRows[1:]:
+	if itemRows:
 		parts.extend([
 			'    <ReceivingOrderItems_Row>',
-			_rowXml(row),
+			_rowXml(itemRows[0]),
 			'    </ReceivingOrderItems_Row>'
 		])
+		for row in itemRows[1:]:
+			parts.extend([
+				'    <ReceivingOrderItems_Row>',
+				_rowXml(row),
+				'    </ReceivingOrderItems_Row>'
+			])
 	parts.extend([
 		'    <Table>ReceivingOrderItems</Table>',
 		'  </ReceivingOrderItems>',
@@ -1217,6 +1226,31 @@ def buildCompPayload(order, lots, metadata, messageId=None):
 		})
 		rows.append(values)
 	return buildReceiveconf(header, rows)
+
+
+def buildStrtPayload(order, metadata, messageId=None):
+	"""Assemble the header-only STRT confirmation for one started order.
+
+	Args:
+		order (dict): Canonical Kanoa order row.
+		metadata (dict): Inbound line metadata for the order (delivery order
+			number echoed in the header when present).
+		messageId (str): Optional stable MessageID (also stored in the
+			pending marker so loopback verification can find this payload).
+	Returns:
+		str: RECEIVECONF XML payload text with Status STRT and zero item rows.
+	Updated:
+		2026-12-17: Initial implementation (feature 013).
+	"""
+	if not messageId:
+		messageId = str(java.util.UUID.randomUUID().toString())
+	header = {
+		'MessageID': messageId,
+		'RcvngOrderNum': order.get('workOrderName') or '',
+		'RcvngOrderType': 'PO',
+		'DeliveryOrderNum': metadata.get('mqttDeliveryOrderNum', '')
+	}
+	return buildReceiveconf(header, [], 'STRT')
 
 
 def _orderMetadataValues(workOrderId):
@@ -1407,6 +1441,104 @@ def publishCompletionOnce(workOrderId):
 		lock.release()
 
 
+def publishStartOnce(workOrderId):
+	"""Publish one header-only STRT confirmation for a started ERP order.
+
+	Mirrors publishCompletionOnce (per-order lock, pending/sent metadata
+	markers, source gate, loopback verification, grace period) with one
+	deliberate difference: the pending marker is kept when publishing raises,
+	because it is the durable record that the order was started and the key
+	the retry scan searches by.
+
+	Args:
+		workOrderId (int): Kanoa production order id.
+	Returns:
+		dict: Explicit publish, skip, or error result.
+	Updated:
+		2026-12-17: Initial implementation (feature 013).
+	"""
+	lock = _orderLock(workOrderId)
+	lock.acquire()
+	try:
+		order = _getOrder(workOrderId)
+		if not order:
+			return makeResult('NOT_ELIGIBLE', 'Order no longer exists.', {'workOrderId': workOrderId})
+
+		sourceName = order.get('workOrderSourceName')
+		if sourceName and sourceName != 'ERP_MQTT':
+			return makeResult('NOT_ELIGIBLE', 'Order source %s is not ERP_MQTT.' % sourceName,
+				{'workOrderId': workOrderId})
+		statusName = order.get('workOrderStatusName')
+		orderNumber = order.get('workOrderName') or 'unknown'
+
+		sentRow = _getMetaData(workOrderId, STRT_SENT_META)
+		if sentRow is not None:
+			return makeResult('ALREADY_SENT', 'STRT already published for this order.', {
+				'workOrderId': workOrderId, 'workOrderName': orderNumber})
+
+		pendingRow = _getMetaData(workOrderId, STRT_PENDING_META)
+		if statusName not in ('In Progress', 'Closed'):
+			if pendingRow is None or statusName in ('Scheduled', 'Released'):
+				return makeResult('NOT_ELIGIBLE', 'Order status %s has not started.' % statusName,
+					{'workOrderId': workOrderId})
+
+		messageId = None
+		if pendingRow is not None:
+			pendingValue = pendingRow.get('metaDataValue')
+			messageId = _pendingMessageId(pendingValue)
+			if messageId and _waitForLoopback(messageId, 10):
+				_setMetaData(workOrderId, STRT_SENT_META, pendingValue)
+				getLogger().warn('Pending STRT verified via loopback; marked sent workOrderId=%s workOrderName=%s' %
+					(workOrderId, orderNumber))
+				return makeResult('ALREADY_SENT', 'STRT already published for this order (verified via loopback).', {
+					'workOrderId': workOrderId, 'workOrderName': orderNumber})
+			if _pendingAgeSeconds(pendingValue) < 120:
+				return makeResult('ERROR', 'STRT publish unconfirmed; awaiting loopback verification.', {
+					'workOrderId': workOrderId, 'workOrderName': orderNumber})
+			getLogger().warn('Pending STRT unconfirmed after grace period; republishing workOrderId=%s workOrderName=%s' %
+				(workOrderId, orderNumber))
+
+		metadata = _orderMetadataValues(workOrderId)
+		if not messageId:
+			messageId = str(java.util.UUID.randomUUID().toString())
+		payload = buildStrtPayload(order, metadata, messageId)
+		getLogger().info('STRT start workOrderId=%s workOrderName=%s messageId=%s' %
+			(workOrderId, orderNumber, messageId))
+
+		marker = '%s|%s' % (messageId, str(long(system.date.now().getTime())))
+		_setMetaData(workOrderId, STRT_PENDING_META, marker)
+		config = getConfig()
+		try:
+			publishToTopic(config['serverName'], config['topicConfirmations'], payload, config['qos'], False)
+		except:
+			# Keep the pending marker: it is the durable record that this order
+			# was started and the key the retry scan searches by (feature 013).
+			getLogger().error('STRT publish raised workOrderId=%s workOrderName=%s; pending marker kept for retry' %
+				(workOrderId, orderNumber))
+			raise
+
+		if not _waitForLoopback(messageId, 15):
+			getLogger().error('STRT publish unconfirmed via loopback workOrderId=%s workOrderName=%s; sent marker not set' %
+				(workOrderId, orderNumber))
+			return makeResult('ERROR', 'STRT publish unconfirmed via loopback.', {
+				'workOrderId': workOrderId, 'workOrderName': orderNumber})
+
+		markerResult = _setMetaData(workOrderId, STRT_SENT_META, marker)
+		result = makeResult('SUCCESS', 'STRT published.', {
+			'workOrderId': workOrderId, 'workOrderName': orderNumber,
+			'messageId': messageId, 'topic': config['topicConfirmations'],
+			'markerStatus': markerResult['status']})
+		getLogger().info('STRT outcome workOrderId=%s workOrderName=%s messageId=%s status=SUCCESS' %
+			(workOrderId, orderNumber, messageId))
+		return result
+	except (Exception, java.lang.Exception), exc:
+		reason = _redact(exc, getConfig())
+		getLogger().error('STRT failed workOrderId=%s: %s' % (workOrderId, reason))
+		return makeResult('ERROR', reason, {'workOrderId': workOrderId})
+	finally:
+		lock.release()
+
+
 def retryPendingConfirmations():
 	"""Retry COMP publication for closed ERP orders without a sent marker.
 
@@ -1448,4 +1580,35 @@ def retryPendingConfirmations():
 
 	getLogger().info('COMP retry outcome attempted=%s published=%s skipped=%s failed=%s' %
 		(counts['attempted'], counts['published'], counts['skipped'], counts['failed']))
+
+	# STRT scan (feature 013): started ERP orders whose start confirmation is
+	# still pending (marker written at the start transition) are retried here
+	# until loopback-verified. Orders never started have no pending marker
+	# and are skipped, so no retroactive STRT is ever sent.
+	strtCandidates = []
+	for order in _datasetRows(system.kanoa.order.getProductionOrders({'workOrderSourceId': sourceId})):
+		if order.get('workOrderStatusName') not in ('In Progress', 'Closed'):
+			continue
+		candidateId = order.get('workOrderId')
+		if candidateId is None:
+			continue
+		if _getMetaData(candidateId, STRT_SENT_META) is not None:
+			continue
+		if _getMetaData(candidateId, STRT_PENDING_META) is None:
+			continue
+		strtCandidates.append(candidateId)
+	strtCounts = {'candidates': len(strtCandidates), 'attempted': 0, 'published': 0, 'skipped': 0, 'failed': 0}
+	getLogger().info('STRT retry start pendingStarts=%s' % strtCounts['candidates'])
+	for candidateId in strtCandidates:
+		strtResult = publishStartOnce(candidateId)
+		strtCounts['attempted'] += 1
+		if strtResult['status'] == 'SUCCESS':
+			strtCounts['published'] += 1
+		elif strtResult['status'] in ('ALREADY_SENT', 'NOT_ELIGIBLE'):
+			strtCounts['skipped'] += 1
+		else:
+			strtCounts['failed'] += 1
+	getLogger().info('STRT retry outcome attempted=%s published=%s skipped=%s failed=%s' %
+		(strtCounts['attempted'], strtCounts['published'], strtCounts['skipped'], strtCounts['failed']))
+
 	return makeResult('SUCCESS', 'COMP retry scan finished.', counts)
