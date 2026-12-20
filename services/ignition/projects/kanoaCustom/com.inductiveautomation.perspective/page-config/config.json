@@ -41,6 +41,196 @@
     "/test": {
       "title": "test",
       "viewPath": "views/test2"
+    },
+    "/testing/receiveMaterialCards/variant1": {
+      "title": "Receive Material Cards Variant 1",
+      "viewPath": "testing/receiveMaterialCards/variant1",
+      "docks": {
+        "left": [
+          {
+            "anchor": "fixed",
+            "autoBreakpoint": 480,
+            "content": "push",
+            "handle": "hide",
+            "iconUrl": "",
+            "id": "NavBar",
+            "modal": false,
+            "resizable": false,
+            "show": "visible",
+            "size": 260,
+            "viewParams": {},
+            "viewPath": "kanoa/core/docks/navigation/navigation"
+          }
+        ],
+        "top": [
+          {
+            "anchor": "fixed",
+            "autoBreakpoint": 480,
+            "content": "push",
+            "handle": "hide",
+            "iconUrl": "",
+            "id": "",
+            "modal": false,
+            "resizable": false,
+            "show": "visible",
+            "size": 50,
+            "viewParams": {},
+            "viewPath": "kanoa/core/docks/header/header"
+          }
+        ]
+      }
+    },
+    "/testing/receiveMaterialCards/variant2": {
+      "title": "Receive Material Cards Variant 2",
+      "viewPath": "testing/receiveMaterialCards/variant2",
+      "docks": {
+        "left": [
+          {
+            "anchor": "fixed",
+            "autoBreakpoint": 480,
+            "content": "push",
+            "handle": "hide",
+            "iconUrl": "",
+            "id": "NavBar",
+            "modal": false,
+            "resizable": false,
+            "show": "visible",
+            "size": 260,
+            "viewParams": {},
+            "viewPath": "kanoa/core/docks/navigation/navigation"
+          }
+        ],
+        "top": [
+          {
+            "anchor": "fixed",
+            "autoBreakpoint": 480,
+            "content": "push",
+            "handle": "hide",
+            "iconUrl": "",
+            "id": "",
+            "modal": false,
+            "resizable": false,
+            "show": "visible",
+            "size": 50,
+            "viewParams": {},
+            "viewPath": "kanoa/core/docks/header/header"
+          }
+        ]
+      }
+    },
+    "/testing/receiveMaterialCards/variant3": {
+      "title": "Receive Material Cards Variant 3",
+      "viewPath": "testing/receiveMaterialCards/variant3",
+      "docks": {
+        "left": [
+          {
+            "anchor": "fixed",
+            "autoBreakpoint": 480,
+            "content": "push",
+            "handle": "hide",
+            "iconUrl": "",
+            "id": "NavBar",
+            "modal": false,
+            "resizable": false,
+            "show": "visible",
+            "size": 260,
+            "viewParams": {},
+            "viewPath": "kanoa/core/docks/navigation/navigation"
+          }
+        ],
+        "top": [
+          {
+            "anchor": "fixed",
+            "autoBreakpoint": 480,
+            "content": "push",
+            "handle": "hide",
+            "iconUrl": "",
+            "id": "",
+            "modal": false,
+            "resizable": false,
+            "show": "visible",
+            "size": 50,
+            "viewParams": {},
+            "viewPath": "kanoa/core/docks/header/header"
+          }
+        ]
+      }
+    },
+    "/testing/receiveMaterialCards/variant4": {
+      "title": "Receive Material Cards Variant 4",
+      "viewPath": "testing/receiveMaterialCards/variant4",
+      "docks": {
+        "left": [
+          {
+            "anchor": "fixed",
+            "autoBreakpoint": 480,
+            "content": "push",
+            "handle": "hide",
+            "iconUrl": "",
+            "id": "NavBar",
+            "modal": false,
+            "resizable": false,
+            "show": "visible",
+            "size": 260,
+            "viewParams": {},
+            "viewPath": "kanoa/core/docks/navigation/navigation"
+          }
+        ],
+        "top": [
+          {
+            "anchor": "fixed",
+            "autoBreakpoint": 480,
+            "content": "push",
+            "handle": "hide",
+            "iconUrl": "",
+            "id": "",
+            "modal": false,
+            "resizable": false,
+            "show": "visible",
+            "size": 50,
+            "viewParams": {},
+            "viewPath": "kanoa/core/docks/header/header"
+          }
+        ]
+      }
+    },
+    "/testing/receiveMaterialCards/variant5": {
+      "title": "Receive Material Cards Variant 5",
+      "viewPath": "testing/receiveMaterialCards/variant5",
+      "docks": {
+        "left": [
+          {
+            "anchor": "fixed",
+            "autoBreakpoint": 480,
+            "content": "push",
+            "handle": "hide",
+            "iconUrl": "",
+            "id": "NavBar",
+            "modal": false,
+            "resizable": false,
+            "show": "visible",
+            "size": 260,
+            "viewParams": {},
+            "viewPath": "kanoa/core/docks/navigation/navigation"
+          }
+        ],
+        "top": [
+          {
+            "anchor": "fixed",
+            "autoBreakpoint": 480,
+            "content": "push",
+            "handle": "hide",
+            "iconUrl": "",
+            "id": "",
+            "modal": false,
+            "resizable": false,
+            "show": "visible",
+            "size": 50,
+            "viewParams": {},
+            "viewPath": "kanoa/core/docks/header/header"
+          }
+        ]
+      }
     }
   },
   "sharedDocks": {

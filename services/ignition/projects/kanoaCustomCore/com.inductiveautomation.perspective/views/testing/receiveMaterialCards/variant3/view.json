@@ -1,0 +1,642 @@
+{
+  "custom": {
+    "mockOrder": {
+      "orderNumber": "REC-2026-00001-RAW-MATERIAL-01",
+      "description": "Receiving of raw polymer material grade A for production order REC-2026. Receiving of raw polymer material grade A for production order REC-2026. Receiving of raw polymer material grade A for producti",
+      "material": "RAW-MATERIAL-POLYMER-GRADE-A01",
+      "dueDate": "2026-12-24",
+      "status": "In Progress",
+      "statusColor": "#1976D2",
+      "targetQty": 12500,
+      "actualQty": 3750,
+      "unitName": "kg"
+    }
+  },
+  "params": {},
+  "props": {
+    "defaultSize": {
+      "width": 1000,
+      "height": 750
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "kanoa/container kanoa/font/default",
+        "gap": 10,
+        "padding": 10
+      }
+    },
+    "children": [
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "lblTitle"
+        },
+        "props": {
+          "textStyle": {
+            "classes": "kanoa/font/titleLarge"
+          },
+          "text": "Receive Material"
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "cardOrder"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "backgroundColor": "--kcSurface",
+            "borderColor": "--kcOutline",
+            "borderWidth": 1,
+            "borderStyle": "solid",
+            "borderTopLeftRadius": 12,
+            "borderBottomLeftRadius": 12,
+            "borderTopRightRadius": 12,
+            "borderBottomRightRadius": 12,
+            "padding": 16,
+            "gap": 10
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "lblOrderNumberLabel"
+            },
+            "props": {
+              "style": {
+                "classes": "kanoa/font/labelMedium"
+              },
+              "text": "Order Number"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "lblOrderNumberValue"
+            },
+            "props": {
+              "textStyle": {
+                "classes": "kanoa/font/headlineMedium"
+              }
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.mockOrder.orderNumber"
+                  },
+                  "overlayOptOut": true,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\tif value is None: return u'\\u2014'\n\tif unicode(value).strip() == '': return u'\\u2014'\n\treturn unicode(value)"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "lblTitleLabel"
+            },
+            "props": {
+              "style": {
+                "classes": "kanoa/font/labelMedium"
+              },
+              "text": "Title"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "lblTitleValue"
+            },
+            "props": {
+              "style": {
+                "classes": "kanoa/font/bodyLarge",
+                "overflowWrap": "break-word",
+                "whiteSpace": "normal",
+                "minWidth": "0px"
+              }
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.mockOrder.description"
+                  },
+                  "overlayOptOut": true,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\tif value is None: return u'\\u2014'\n\tif unicode(value).strip() == '': return u'\\u2014'\n\treturn unicode(value)"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "flxOrderMeta"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "gap": 10,
+                "flexWrap": "wrap"
+              },
+              "wrap": "wrap"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "flxMaterial"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "gap": 2,
+                    "minWidth": "0px"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "lblMaterialLabel"
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "kanoa/font/labelMedium"
+                      },
+                      "text": "Material"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "lblMaterialValue"
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "kanoa/font/bodyLarge",
+                        "overflowWrap": "break-word",
+                        "whiteSpace": "normal",
+                        "minWidth": "0px"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.mockOrder.material"
+                          },
+                          "overlayOptOut": true,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\tif value is None: return u'\\u2014'\n\tif unicode(value).strip() == '': return u'\\u2014'\n\treturn unicode(value)"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "basis": "180px",
+                  "grow": 1,
+                  "shrink": 1
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "flxDueDate"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "gap": 2,
+                    "minWidth": "0px"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "lblDueDateLabel"
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "kanoa/font/labelMedium"
+                      },
+                      "text": "Due Date"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "lblDueDateValue"
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "kanoa/font/bodyLarge",
+                        "overflowWrap": "break-word",
+                        "whiteSpace": "normal",
+                        "minWidth": "0px"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.mockOrder.dueDate"
+                          },
+                          "overlayOptOut": true,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\tif value is None: return 'Unavailable'\n\ttry:\n\t\tdateValue = None\n\t\tif isinstance(value, basestring):\n\t\t\ttext = value.strip()\n\t\t\tif not text: return 'Unavailable'\n\t\t\tif len(text) >= 10 and text[4] == '-' and text[7] == '-':\n\t\t\t\treturn '%s/%s/%s' % (text[5:7], text[8:10], text[0:4])\n\t\t\treturn text\n\t\tif isinstance(value, (int, long)):\n\t\t\tdateValue = system.date.fromMillis(long(value))\n\t\telse:\n\t\t\tdateValue = value\n\t\ttry:\n\t\t\tclientOffsetMins = system.kanoa.date.getClientOffsetMinsFromGateway(self.session.props.device.timezone.id, dateValue)\n\t\t\tdateValue = system.date.addMinutes(dateValue, -clientOffsetMins)\n\t\texcept Exception:\n\t\t\tpass\n\t\treturn system.date.format(dateValue, 'MM/dd/yyyy')\n\texcept Exception:\n\t\treturn unicode(value)"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "basis": "140px",
+                  "grow": 1,
+                  "shrink": 1
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "flxStatus"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "gap": 2,
+                    "minWidth": "0px"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "lblStatusLabel"
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "kanoa/font/labelMedium"
+                      },
+                      "text": "Status"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "lblStatusValue"
+                    },
+                    "props": {},
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.mockOrder.status"
+                          },
+                          "overlayOptOut": true,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\tif value is None: return u'\\u2014'\n\tif unicode(value).strip() == '': return u'\\u2014'\n\treturn unicode(value)"
+                            }
+                          ]
+                        }
+                      },
+                      "props.style": {
+                        "binding": {
+                          "type": "expr-struct",
+                          "config": {
+                            "struct": {
+                              "bg": "{view.custom.mockOrder.statusColor}"
+                            },
+                            "waitOnAll": true
+                          },
+                          "overlayOptOut": true,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\tbg = value.get('bg')\n\tstyle = {\"classes\": \"kanoa/font/labelMedium\", \"borderTopLeftRadius\": \"5px\", \"borderBottomLeftRadius\": \"5px\", \"borderTopRightRadius\": \"5px\", \"borderBottomRightRadius\": \"5px\", \"paddingTop\": \"4px\", \"paddingBottom\": \"4px\", \"paddingLeft\": \"10px\", \"paddingRight\": \"10px\", \"marginTop\": \"2px\", \"marginBottom\": \"2px\"}\n\tif bg is None or unicode(bg).strip() == \"\":\n\t\tstyle.update({\"backgroundColor\": \"--kcSurface\", \"color\": \"--kcOnSurface\", \"borderWidth\": \"1px\", \"borderStyle\": \"solid\", \"borderColor\": \"--kcOutline\"})\n\t\treturn style\n\tstyle.update({\"backgroundColor\": bg})\n\ttry:\n\t\tfg = system.kanoa.utilities.getContrastingColor(bg)\n\texcept Exception:\n\t\tfg = \"--kcOnSurface\"\n\tstyle.update({\"color\": fg})\n\treturn style"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "basis": "160px",
+                  "grow": 1,
+                  "shrink": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "cardQuantities"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "backgroundColor": "--kcSurface",
+            "borderColor": "--kcOutline",
+            "borderWidth": 1,
+            "borderStyle": "solid",
+            "borderTopLeftRadius": 12,
+            "borderBottomLeftRadius": 12,
+            "borderTopRightRadius": 12,
+            "borderBottomRightRadius": 12,
+            "padding": 16,
+            "gap": 10
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "flxQtyMetrics"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "gap": 10,
+                "flexWrap": "wrap"
+              },
+              "wrap": "wrap"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "flxTargetQty"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "gap": 2,
+                    "minWidth": "0px"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "lblTargetQtyLabel"
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "kanoa/font/labelMedium"
+                      },
+                      "text": "Target Quantity"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "lblTargetQtyValue"
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "kanoa/font/titleMedium",
+                        "overflowWrap": "break-word",
+                        "whiteSpace": "normal",
+                        "minWidth": "0px"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "expr-struct",
+                          "config": {
+                            "struct": {
+                              "target": "{view.custom.mockOrder.targetQty}",
+                              "unit": "{view.custom.mockOrder.unitName}"
+                            },
+                            "waitOnAll": true
+                          },
+                          "overlayOptOut": true,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\tif value['target'] is None: return 'Unavailable'\n\ttry:\n\t\tqty = system.kanoa.utilities.formatNumber('#,##0.###', value['target'])\n\texcept Exception:\n\t\tqty = unicode(value['target'])\n\treturn '%s %s' % (qty, value['unit'] or 'kg')"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "basis": "170px",
+                  "grow": 1,
+                  "shrink": 1
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "flxActualQty"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "gap": 2,
+                    "minWidth": "0px"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "lblActualQtyLabel"
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "kanoa/font/labelMedium"
+                      },
+                      "text": "Actual Quantity"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "lblActualQtyValue"
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "kanoa/font/titleMedium",
+                        "overflowWrap": "break-word",
+                        "whiteSpace": "normal",
+                        "minWidth": "0px"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "expr-struct",
+                          "config": {
+                            "struct": {
+                              "actual": "{view.custom.mockOrder.actualQty}",
+                              "unit": "{view.custom.mockOrder.unitName}"
+                            },
+                            "waitOnAll": true
+                          },
+                          "overlayOptOut": true,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\tif value['actual'] is None: return 'Unavailable'\n\ttry:\n\t\tqty = system.kanoa.utilities.formatNumber('#,##0.###', value['actual'])\n\texcept Exception:\n\t\tqty = unicode(value['actual'])\n\treturn '%s %s' % (qty, value['unit'] or 'kg')"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "basis": "170px",
+                  "grow": 1,
+                  "shrink": 1
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "flxRemainingQty"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "gap": 2,
+                    "minWidth": "0px"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "lblRemainingQtyLabel"
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "kanoa/font/labelMedium"
+                      },
+                      "text": "Remaining Quantity"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "lblRemainingQtyValue"
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "kanoa/font/headlineMedium",
+                        "overflowWrap": "break-word",
+                        "whiteSpace": "normal",
+                        "minWidth": "0px"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "expr-struct",
+                          "config": {
+                            "struct": {
+                              "target": "{view.custom.mockOrder.targetQty}",
+                              "actual": "{view.custom.mockOrder.actualQty}",
+                              "unit": "{view.custom.mockOrder.unitName}"
+                            },
+                            "waitOnAll": true
+                          },
+                          "overlayOptOut": true,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\tif value['target'] is None or value['actual'] is None: return 'Unavailable'\n\ttry:\n\t\tremaining = float(value['target']) - float(value['actual'])\n\texcept (TypeError, ValueError):\n\t\treturn 'Unavailable'\n\tif remaining < 0: remaining = 0\n\ttry:\n\t\tqty = system.kanoa.utilities.formatNumber('#,##0.###', remaining)\n\texcept Exception:\n\t\tqty = unicode(remaining)\n\treturn '%s %s' % (qty, value['unit'] or 'kg')"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "basis": "170px",
+                  "grow": 1,
+                  "shrink": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "flxCntActions"
+        },
+        "props": {
+          "direction": "row",
+          "style": {
+            "gap": 5,
+            "padding": 5
+          },
+          "justify": "center"
+        },
+        "children": [
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "btnBack"
+            },
+            "props": {
+              "primary": false,
+              "text": "Back",
+              "style": {
+                "classes": "kanoa/button/outlined"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

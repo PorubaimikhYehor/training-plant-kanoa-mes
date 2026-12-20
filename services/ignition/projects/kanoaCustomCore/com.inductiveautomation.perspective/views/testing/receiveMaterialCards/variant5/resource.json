@@ -1,0 +1,16 @@
+{
+  "scope": "G",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "view.json"
+  ],
+  "attributes": {
+    "lastModificationSignature": "014-receive-material-order-cards-poc-v1",
+    "lastModification": {
+      "actor": "opencode",
+      "timestamp": "2026-12-20T00:00:00Z"
+    }
+  }
+}
