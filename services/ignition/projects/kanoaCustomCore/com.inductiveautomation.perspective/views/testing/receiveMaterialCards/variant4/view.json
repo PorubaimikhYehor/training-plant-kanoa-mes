@@ -151,6 +151,7 @@
                 },
                 "props": {
                   "direction": "column",
+                  "alignItems": "flex-start",
                   "style": {
                     "gap": 2,
                     "minWidth": "0px"
@@ -204,7 +205,7 @@
                           "transforms": [
                             {
                               "type": "script",
-                              "code": "\tbg = value.get('bg')\n\tstyle = {\"classes\": \"kanoa/font/labelMedium\", \"borderTopLeftRadius\": \"5px\", \"borderBottomLeftRadius\": \"5px\", \"borderTopRightRadius\": \"5px\", \"borderBottomRightRadius\": \"5px\", \"paddingTop\": \"4px\", \"paddingBottom\": \"4px\", \"paddingLeft\": \"10px\", \"paddingRight\": \"10px\", \"marginTop\": \"2px\", \"marginBottom\": \"2px\"}\n\tif bg is None or unicode(bg).strip() == \"\":\n\t\tstyle.update({\"backgroundColor\": \"--kcSurface\", \"color\": \"--kcOnSurface\", \"borderWidth\": \"1px\", \"borderStyle\": \"solid\", \"borderColor\": \"--kcOutline\"})\n\t\treturn style\n\tstyle.update({\"backgroundColor\": bg})\n\ttry:\n\t\tfg = system.kanoa.utilities.getContrastingColor(bg)\n\texcept Exception:\n\t\tfg = \"--kcOnSurface\"\n\tstyle.update({\"color\": fg})\n\treturn style"
+                              "code": "\tbg = value.get('bg')\n\tstyle = {\"borderTopLeftRadius\": \"5px\", \"borderBottomLeftRadius\": \"5px\", \"borderTopRightRadius\": \"5px\", \"borderBottomRightRadius\": \"5px\", \"paddingTop\": \"4px\", \"paddingBottom\": \"4px\", \"paddingLeft\": \"10px\", \"paddingRight\": \"10px\", \"margin\": \"4px\"}\n\tif bg is None or unicode(bg).strip() == \"\":\n\t\tstyle.update({\"backgroundColor\": \"--kcSurface\", \"color\": \"--kcOnSurface\", \"borderWidth\": \"1px\", \"borderStyle\": \"solid\", \"borderColor\": \"--kcOutline\"})\n\t\treturn style\n\tstyle.update({\"backgroundColor\": bg})\n\ttry:\n\t\tfg = system.kanoa.utilities.getContrastingColor(bg)\n\texcept Exception:\n\t\tfg = \"--kcOnSurface\"\n\tstyle.update({\"color\": fg})\n\treturn style"
                             }
                           ]
                         }

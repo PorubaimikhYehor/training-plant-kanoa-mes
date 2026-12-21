@@ -231,6 +231,44 @@
           }
         ]
       }
+    },
+    "/testing/receiveMaterialCards/variant6": {
+      "title": "Receive Material Cards Variant 6",
+      "viewPath": "testing/receiveMaterialCards/variant6",
+      "docks": {
+        "left": [
+          {
+            "anchor": "fixed",
+            "autoBreakpoint": 480,
+            "content": "push",
+            "handle": "hide",
+            "iconUrl": "",
+            "id": "NavBar",
+            "modal": false,
+            "resizable": false,
+            "show": "visible",
+            "size": 260,
+            "viewParams": {},
+            "viewPath": "kanoa/core/docks/navigation/navigation"
+          }
+        ],
+        "top": [
+          {
+            "anchor": "fixed",
+            "autoBreakpoint": 480,
+            "content": "push",
+            "handle": "hide",
+            "iconUrl": "",
+            "id": "",
+            "modal": false,
+            "resizable": false,
+            "show": "visible",
+            "size": 50,
+            "viewParams": {},
+            "viewPath": "kanoa/core/docks/header/header"
+          }
+        ]
+      }
     }
   },
   "sharedDocks": {
