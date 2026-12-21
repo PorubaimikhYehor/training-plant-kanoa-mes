@@ -619,6 +619,7 @@
         },
         "props": {
           "params": {
+            "hideOperationHeader": true,
             "itemId": null,
             "itemUnitId": null,
             "lotOperationName": "Receive",
