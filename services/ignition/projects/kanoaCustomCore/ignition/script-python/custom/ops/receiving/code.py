@@ -274,6 +274,8 @@ def _orderSummary(order):
 	Updated:
 		2026-11-13: Initial implementation.
 		2026-12-11: Added read-only dueDate for the Receive Material header.
+		2026-12-21: Added statusColor and materialDescription for the
+			Receive Material order cards (feature 015).
 	"""
 	description = order.get('workOrderTitle') or order.get('itemDescription') or ''
 	return {
@@ -281,11 +283,13 @@ def _orderSummary(order):
 		'orderNumber': order.get('workOrderName'),
 		'description': description,
 		'material': order.get('itemName'),
+		'materialDescription': order.get('itemDescription'),
 		'itemId': order.get('itemId'),
 		'targetQty': order.get('reqdQty'),
 		'unitName': order.get('itemUnitName'),
 		'itemUnitId': order.get('itemUnitId'),
 		'status': order.get('workOrderStatusName'),
+		'statusColor': order.get('statusColor'),
 		'dueDate': order.get('dueDate')
 	}
 

@@ -1,0 +1,5 @@
+# US1 live verification (partial, 2026-12-21)
+
+- Production RM page via temporary local page route (reverted before commit, not part of feature): cards render in no-order state — Order/Material side by side with floating titles, Due Date "Unavailable", neutral status chip "—", empty text "—", Target/Remaining "Unavailable", Actual "0 kg" (view default before load). Screenshot: v1_cards.png. No rendering errors from the new bindings.
+- Schedule (authenticated Playwright, admin): table loads; TST_RCV_015A1 (4011, flipped to In Progress on the disposable copy for provisioning) shows cyan In Progress chip matching DB statusColor #00D9D9; row selection works.
+- NOT completed live: opening RM with the order loaded via schedule Confirm (browser automation reached trial expiry; Confirm icon targeting unreliable in headless session), lot create/update/remove recalculation (V2-V4), Closed review (V7), Confirm close regression (V8), theme/width sweep. These remain manual Designer/browser checks for the requester — tasks T010/T012/T014/T016 stay unchecked until done there.

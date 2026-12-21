@@ -19,7 +19,7 @@
       "path": "Training Plant\\Receiving\\TRUCK01",
       "processTypeId": null,
       "processTypeName": null,
-      "sortOrder": null,
+      "sortOrder": 0,
       "tagPath": "[Kanoa]/Training Plant/Receiving/TRUCK01",
       "timeZone": "UTC"
     },
@@ -42,7 +42,7 @@
       "$": [
         "ds",
         192,
-        1797261182761
+        1797871210815
       ],
       "$columns": [
         {
@@ -53,6 +53,7 @@
             10,
             6,
             11,
+            1002,
             7,
             8,
             2,
@@ -70,6 +71,7 @@
             "ea",
             "Gallons",
             "kg",
+            "LB",
             "lbs",
             "Loaves",
             "oz",
@@ -81,6 +83,7 @@
         },
         {
           "data": [
+            true,
             true,
             true,
             true,
@@ -108,6 +111,7 @@
             1,
             1,
             1,
+            1,
             1
           ],
           "name": "createdBy",
@@ -125,6 +129,7 @@
             "SYSTEM",
             "SYSTEM",
             "SYSTEM",
+            "SYSTEM",
             "SYSTEM"
           ],
           "name": "createdByUser",
@@ -138,6 +143,7 @@
             1797004033523,
             1797004033523,
             1797004785247,
+            1797348914480,
             1797004033523,
             1797004033523,
             1797004033523,
@@ -149,6 +155,7 @@
         },
         {
           "data": [
+            null,
             null,
             null,
             null,
@@ -176,6 +183,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "name": "changedByUser",
@@ -183,6 +191,7 @@
         },
         {
           "data": [
+            null,
             null,
             null,
             null,
@@ -206,6 +215,7 @@
             "SYSTEM on Dec 11 2026  3:47PM",
             "SYSTEM on Dec 11 2026  3:47PM",
             "admin on Dec 11 2026  3:59PM",
+            "SYSTEM on Dec 15 2026  3:35PM",
             "SYSTEM on Dec 11 2026  3:47PM",
             "SYSTEM on Dec 11 2026  3:47PM",
             "SYSTEM on Dec 11 2026  3:47PM",
@@ -249,16 +259,16 @@
         "$": [
           "ts",
           192,
-          1797261183034
+          1797871211052
         ],
-        "$ts": 1797261182820
+        "$ts": 1797871210826
       }
     },
     "lotOperations": {
       "$": [
         "ds",
         192,
-        1797261182759
+        1797871210816
       ],
       "$columns": [
         {
@@ -402,76 +412,124 @@
         "row": null
       }
     },
-    "readOnly": false,
     "security": {
       "config": {
         "allowGuest": "1",
-        "userSource": "default"
+        "userSource": "default",
+        "userSources": "[\"default\"]"
       },
       "userCRUD": {
         "approveQualityCheck": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "approveWorkOrders": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "configureAssets": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "configureItems": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "configureLots": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "configureMaintenance": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "configureProcedures": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "configureQuality": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "configureSecurity": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "configureWorkOrders": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "editOperations": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "enterQualityCheck": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "enterWorkOrders": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "isGatewayAdmin": true,
         "operateAssets": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "scheduleOperations": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         },
         "scheduleShifts": {
-          "assets": [],
+          "assets": [
+            "Training Plant\\Receiving\\T1",
+            "Training Plant\\Receiving\\Trrrrrrrrrrrruck01"
+          ],
           "enabled": true
         }
       },
@@ -693,6 +751,21 @@
         "type": "expr-struct"
       }
     },
+    "custom.readOnly": {
+      "binding": {
+        "config": {
+          "path": "view.params.workOrderId"
+        },
+        "overlayOptOut": true,
+        "transforms": [
+          {
+            "code": "\tif value is None or unicode(value).strip() \u003d\u003d \u0027\u0027: return False\n\ttry:\n\t\tresult \u003d custom.ops.receiving.getReceivingOrder(value)\n\texcept Exception:\n\t\treturn True\n\tif result.get(\u0027status\u0027) !\u003d \u0027SUCCESS\u0027: return True\n\treturn result.get(\u0027data\u0027, {}).get(\u0027accessMode\u0027) \u003d\u003d \u0027review\u0027",
+            "type": "script"
+          }
+        ],
+        "type": "property"
+      }
+    },
     "custom.security": {
       "binding": {
         "config": {
@@ -758,21 +831,6 @@
     "params.workOrderId": {
       "paramDirection": "input",
       "persistent": true
-    },
-    "custom.readOnly": {
-      "binding": {
-        "config": {
-          "path": "view.params.workOrderId"
-        },
-        "overlayOptOut": true,
-        "transforms": [
-          {
-            "code": "\tif value is None or unicode(value).strip() \u003d\u003d \u0027\u0027: return False\n\ttry:\n\t\tresult \u003d custom.ops.receiving.getReceivingOrder(value)\n\texcept Exception:\n\t\treturn True\n\tif result.get(\u0027status\u0027) !\u003d \u0027SUCCESS\u0027: return True\n\treturn result.get(\u0027data\u0027, {}).get(\u0027accessMode\u0027) \u003d\u003d \u0027review\u0027",
-            "type": "script"
-          }
-        ],
-        "type": "property"
-      }
     }
   },
   "props": {
@@ -801,8 +859,8 @@
                   "config": {
                     "struct": {
                       "lotOperationName": "{view.params.lotOperationName}",
-                      "userAction": "{view.custom.userAction}",
-                      "readOnly": "{view.custom.readOnly}"
+                      "readOnly": "{view.custom.readOnly}",
+                      "userAction": "{view.custom.userAction}"
                     },
                     "waitOnAll": true
                   },
@@ -1080,7 +1138,7 @@
                   }
                 },
                 "props": {
-                  "formattedValue": "Dec 14, 2026 4:13 PM",
+                  "formattedValue": "Dec 21, 2026 5:40 PM",
                   "style": {
                     "height": "30px"
                   }
@@ -1237,17 +1295,6 @@
         "position": {
           "shrink": 0
         },
-        "props": {
-          "style": {
-            "classes": "kanoa/container",
-            "gap": "5px",
-            "overflow": "visible",
-            "padding": "5px",
-            "position": "relative"
-          },
-          "wrap": "wrap"
-        },
-        "type": "ia.container.flex",
         "propConfig": {
           "position.display": {
             "binding": {
@@ -1269,7 +1316,18 @@
               "type": "expr-struct"
             }
           }
-        }
+        },
+        "props": {
+          "style": {
+            "classes": "kanoa/container",
+            "gap": "5px",
+            "overflow": "visible",
+            "padding": "5px",
+            "position": "relative"
+          },
+          "wrap": "wrap"
+        },
+        "type": "ia.container.flex"
       },
       {
         "children": [
@@ -3338,10 +3396,10 @@
                       "config": {
                         "struct": {
                           "assetId": "{view.custom.lotOperationEventInfo.assetId}",
-                          "userAction": "{view.custom.outputLotEvents.userAction}",
-                          "readOnly": "{view.custom.readOnly}",
                           "hideOperationHeader": "{view.params.hideOperationHeader}",
                           "lotOperationName": "{view.params.lotOperationName}",
+                          "readOnly": "{view.custom.readOnly}",
+                          "userAction": "{view.custom.outputLotEvents.userAction}",
                           "workOrderId": "{view.params.workOrderId}"
                         },
                         "waitOnAll": true
@@ -5091,6 +5149,7 @@
           "style": {
             "classes": "kanoa/container",
             "gap": "8px",
+            "marginTop": 8,
             "minHeight": "200px",
             "overflow": "visible",
             "padding": "8px",
@@ -5123,19 +5182,6 @@
             "position": {
               "shrink": 0
             },
-            "props": {
-              "image": {
-                "icon": {
-                  "path": "material/block"
-                }
-              },
-              "style": {
-                "classes": "kanoa/button/outlined",
-                "height": "35px"
-              },
-              "text": "Clear"
-            },
-            "type": "ia.input.button",
             "propConfig": {
               "props.enabled": {
                 "binding": {
@@ -5152,7 +5198,20 @@
                   "type": "property"
                 }
               }
-            }
+            },
+            "props": {
+              "image": {
+                "icon": {
+                  "path": "material/block"
+                }
+              },
+              "style": {
+                "classes": "kanoa/button/outlined",
+                "height": "35px"
+              },
+              "text": "Clear"
+            },
+            "type": "ia.input.button"
           },
           {
             "events": {
@@ -5173,19 +5232,6 @@
             "position": {
               "shrink": 0
             },
-            "props": {
-              "image": {
-                "icon": {
-                  "path": "material/save"
-                }
-              },
-              "style": {
-                "classes": "kanoa/button/filled",
-                "height": "35px"
-              },
-              "text": "Save"
-            },
-            "type": "ia.input.button",
             "propConfig": {
               "props.enabled": {
                 "binding": {
@@ -5202,7 +5248,20 @@
                   "type": "property"
                 }
               }
-            }
+            },
+            "props": {
+              "image": {
+                "icon": {
+                  "path": "material/save"
+                }
+              },
+              "style": {
+                "classes": "kanoa/button/filled",
+                "height": "35px"
+              },
+              "text": "Save"
+            },
+            "type": "ia.input.button"
           },
           {
             "events": {
@@ -5320,7 +5379,9 @@
       "style": {
         "classes": "kanoa/font/default",
         "gap": "5px",
-        "padding": "5px"
+        "marginTop": 8,
+        "padding": 0,
+        "paddingBottom": 8
       }
     },
     "scripts": {

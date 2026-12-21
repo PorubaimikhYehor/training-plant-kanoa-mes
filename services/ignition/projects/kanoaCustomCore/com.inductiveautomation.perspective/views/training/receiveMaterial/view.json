@@ -1,6 +1,5 @@
 {
   "custom": {
-    "actualQtyKg": null,
     "errorMessage": "No eligible order was selected. Return to the schedule and select an order.",
     "loading": false,
     "order": {},
@@ -22,7 +21,7 @@
     "system": {
       "onStartup": {
         "config": {
-          "script": "\tself.custom.loading \u003d True\n\tself.custom.errorMessage \u003d \u0027\u0027\n\tself.custom.result \u003d None\n\tself.custom.actualQtyKg \u003d None\n\tself.custom.readOnly \u003d False\n\ttry:\n\t\tparams \u003d self.params.value or {}\n\t\torder \u003d params.get(\u0027order\u0027) or {}\n\t\tworkOrderId \u003d params.get(\u0027workOrderId\u0027) or order.get(\u0027workOrderId\u0027)\n\t\tself.custom.scheduledStart \u003d params.get(\u0027scheduledStart\u0027)\n\t\tself.custom.orderNotes \u003d params.get(\u0027orderNotes\u0027)\n\t\tif workOrderId is not None:\n\t\t\t# Canonical eligibility/access mode always wins over the param-carried order (feature 013).\n\t\t\torderResult \u003d custom.ops.receiving.getReceivingOrder(workOrderId)\n\t\t\tif orderResult.get(\u0027status\u0027) \u003d\u003d \u0027SUCCESS\u0027:\n\t\t\t\torder \u003d orderResult.get(\u0027data\u0027, {}).get(\u0027order\u0027, {})\n\t\t\t\tself.custom.readOnly \u003d orderResult.get(\u0027data\u0027, {}).get(\u0027accessMode\u0027) \u003d\u003d \u0027review\u0027\n\t\t\telse:\n\t\t\t\tself.custom.errorMessage \u003d orderResult.get(\u0027message\u0027, \u0027Order is not eligible.\u0027)\n\t\t\t\torder \u003d {}\n\t\tself.custom.order \u003d order\n\t\tif workOrderId is None:\n\t\t\tself.custom.errorMessage \u003d \u0027No eligible order was selected. Return to the schedule and select an order.\u0027\n\t\t\treturn\n\t\tif not self.custom.orderNotes:\n\t\t\ttry:\n\t\t\t\torderRows \u003d system.kanoa.order.getProductionOrders({\u0027workOrderId\u0027: workOrderId, \u0027ignoreActualQty\u0027: True})\n\t\t\t\tself.custom.orderNotes \u003d system.kanoa.utilities.getFieldValue(\u0027note\u0027, orderRows)\n\t\t\texcept Exception as notesExc:\n\t\t\t\tcustom.ops.receiving.getLogger().error(\u0027Receive Material notes load failed: %s\u0027 % str(notesExc))\n\t\tassetsResult \u003d custom.ops.receiving.getReceivingAssets()\n\t\tif assetsResult.get(\u0027status\u0027) \u003d\u003d \u0027SUCCESS\u0027:\n\t\t\tassets \u003d assetsResult.get(\u0027data\u0027, {})\n\t\t\tself.custom.truckOptions \u003d [{\u0027label\u0027: a.get(\u0027assetPath\u0027) or a.get(\u0027assetName\u0027), \u0027value\u0027: a.get(\u0027assetId\u0027)} for a in assets.get(\u0027trucks\u0027, [])]\n\t\t\tself.custom.tankOptions \u003d [{\u0027label\u0027: a.get(\u0027assetPath\u0027) or a.get(\u0027assetName\u0027), \u0027value\u0027: a.get(\u0027assetId\u0027)} for a in assets.get(\u0027tanks\u0027, [])]\n\t\telse:\n\t\t\tself.custom.errorMessage \u003d assetsResult.get(\u0027message\u0027, \u0027Receiving assets could not be loaded.\u0027)\n\t\tqtyResult \u003d custom.ops.receiving.getReceivedQtyForOrder(workOrderId)\n\t\tif qtyResult.get(\u0027status\u0027) \u003d\u003d \u0027SUCCESS\u0027:\n\t\t\tself.custom.receivedQtyKg \u003d qtyResult.get(\u0027data\u0027, {}).get(\u0027receivedQtyKg\u0027, 0)\n\t\t\ttry:\n\t\t\t\ttargetQty \u003d float(self.custom.order.get(\u0027targetQty\u0027))\n\t\t\texcept (TypeError, ValueError):\n\t\t\t\ttargetQty \u003d None\n\t\t\tif targetQty is not None and targetQty \u003e 0:\n\t\t\t\tremaining \u003d max(0, targetQty - float(self.custom.receivedQtyKg or 0))\n\t\t\t\tif self.custom.readOnly:\n\t\t\t\t\tself.custom.actualQtyKg \u003d float(self.custom.receivedQtyKg or 0)\n\t\t\t\telse:\n\t\t\t\t\tself.custom.actualQtyKg \u003d remaining\n\t\t\t\t\tif remaining \u003c\u003d 0:\n\t\t\t\t\t\tself.custom.errorMessage \u003d \u0027This order is fully received. No further receipt can be recorded.\u0027\n\t\t\telse:\n\t\t\t\tif not self.custom.readOnly:\n\t\t\t\t\tself.custom.errorMessage \u003d \u0027The order target quantity is unavailable or not greater than zero. Receiving is blocked until a supervisor corrects the order.\u0027\n\t\telse:\n\t\t\tself.custom.receivedQtyKg \u003d None\n\t\t\tself.custom.errorMessage \u003d qtyResult.get(\u0027message\u0027, \u0027Receipt history could not be loaded. Do not retry until the order is reconciled.\u0027)\n\texcept Exception as exc:\n\t\tcustom.ops.receiving.getLogger().error(\u0027Receive Material startup failed: %s\u0027 % str(exc))\n\t\tself.custom.errorMessage \u003d \u0027Could not load the selected order or receiving data. Return to the schedule or contact a supervisor.\u0027\n\tfinally:\n\t\tself.custom.loading \u003d False"
+          "script": "\tself.custom.loading \u003d True\n\tself.custom.errorMessage \u003d \u0027\u0027\n\tself.custom.result \u003d None\n\tself.custom.readOnly \u003d False\n\ttry:\n\t\tparams \u003d self.params.value or {}\n\t\torder \u003d params.get(\u0027order\u0027) or {}\n\t\tworkOrderId \u003d params.get(\u0027workOrderId\u0027) or order.get(\u0027workOrderId\u0027)\n\t\tself.custom.scheduledStart \u003d params.get(\u0027scheduledStart\u0027)\n\t\tself.custom.orderNotes \u003d params.get(\u0027orderNotes\u0027)\n\t\tif workOrderId is not None:\n\t\t\t# Canonical eligibility/access mode always wins over the param-carried order (feature 013).\n\t\t\torderResult \u003d custom.ops.receiving.getReceivingOrder(workOrderId)\n\t\t\tif orderResult.get(\u0027status\u0027) \u003d\u003d \u0027SUCCESS\u0027:\n\t\t\t\torder \u003d orderResult.get(\u0027data\u0027, {}).get(\u0027order\u0027, {})\n\t\t\t\tself.custom.readOnly \u003d orderResult.get(\u0027data\u0027, {}).get(\u0027accessMode\u0027) \u003d\u003d \u0027review\u0027\n\t\t\telse:\n\t\t\t\tself.custom.errorMessage \u003d orderResult.get(\u0027message\u0027, \u0027Order is not eligible.\u0027)\n\t\t\t\torder \u003d {}\n\t\tself.custom.order \u003d order\n\t\tif workOrderId is None:\n\t\t\tself.custom.errorMessage \u003d \u0027No eligible order was selected. Return to the schedule and select an order.\u0027\n\t\t\treturn\n\t\tif not self.custom.orderNotes:\n\t\t\ttry:\n\t\t\t\torderRows \u003d system.kanoa.order.getProductionOrders({\u0027workOrderId\u0027: workOrderId, \u0027ignoreActualQty\u0027: True})\n\t\t\t\tself.custom.orderNotes \u003d system.kanoa.utilities.getFieldValue(\u0027note\u0027, orderRows)\n\t\t\texcept Exception as notesExc:\n\t\t\t\tcustom.ops.receiving.getLogger().error(\u0027Receive Material notes load failed: %s\u0027 % str(notesExc))\n\t\tassetsResult \u003d custom.ops.receiving.getReceivingAssets()\n\t\tif assetsResult.get(\u0027status\u0027) \u003d\u003d \u0027SUCCESS\u0027:\n\t\t\tassets \u003d assetsResult.get(\u0027data\u0027, {})\n\t\t\tself.custom.truckOptions \u003d [{\u0027label\u0027: a.get(\u0027assetPath\u0027) or a.get(\u0027assetName\u0027), \u0027value\u0027: a.get(\u0027assetId\u0027)} for a in assets.get(\u0027trucks\u0027, [])]\n\t\t\tself.custom.tankOptions \u003d [{\u0027label\u0027: a.get(\u0027assetPath\u0027) or a.get(\u0027assetName\u0027), \u0027value\u0027: a.get(\u0027assetId\u0027)} for a in assets.get(\u0027tanks\u0027, [])]\n\t\telse:\n\t\t\tself.custom.errorMessage \u003d assetsResult.get(\u0027message\u0027, \u0027Receiving assets could not be loaded.\u0027)\n\t\tqtyResult \u003d custom.ops.receiving.getReceivedQtyForOrder(workOrderId)\n\t\tif qtyResult.get(\u0027status\u0027) \u003d\u003d \u0027SUCCESS\u0027:\n\t\t\tself.custom.receivedQtyKg \u003d qtyResult.get(\u0027data\u0027, {}).get(\u0027receivedQtyKg\u0027, 0)\n\t\t\ttry:\n\t\t\t\ttargetQty \u003d float(self.custom.order.get(\u0027targetQty\u0027))\n\t\t\texcept (TypeError, ValueError):\n\t\t\t\ttargetQty \u003d None\n\t\t\tif targetQty is not None and targetQty \u003e 0:\n\t\t\t\tremaining \u003d max(0, targetQty - float(self.custom.receivedQtyKg or 0))\n\t\t\t\tif not self.custom.readOnly and remaining \u003c\u003d 0:\n\t\t\t\t\tself.custom.errorMessage \u003d \u0027This order is fully received. No further receipt can be recorded.\u0027\n\t\t\telse:\n\t\t\t\tif not self.custom.readOnly:\n\t\t\t\t\tself.custom.errorMessage \u003d \u0027The order target quantity is unavailable or not greater than zero. Receiving is blocked until a supervisor corrects the order.\u0027\n\t\telse:\n\t\t\tself.custom.receivedQtyKg \u003d None\n\t\t\tself.custom.errorMessage \u003d qtyResult.get(\u0027message\u0027, \u0027Receipt history could not be loaded. Do not retry until the order is reconciled.\u0027)\n\texcept Exception as exc:\n\t\tcustom.ops.receiving.getLogger().error(\u0027Receive Material startup failed: %s\u0027 % str(exc))\n\t\tself.custom.errorMessage \u003d \u0027Could not load the selected order or receiving data. Return to the schedule or contact a supervisor.\u0027\n\tfinally:\n\t\tself.custom.loading \u003d False"
         },
         "scope": "G",
         "type": "script"
@@ -99,452 +98,734 @@
       {
         "children": [
           {
-            "meta": {
-              "domId": "evProgressBar",
-              "name": "evProgressBar"
-            },
-            "position": {
-              "grow": 1,
-              "shrink": 0
-            },
-            "propConfig": {
-              "position.display": {
-                "binding": {
-                  "config": {
-                    "path": "view.custom.loading"
+            "children": [
+              {
+                "meta": {
+                  "domId": "lblTitleOrder",
+                  "name": "lblTitle"
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "props": {
+                  "style": {
+                    "backgroundColor": "--kcSurface",
+                    "paddingLeft": "5px",
+                    "paddingRight": "5px",
+                    "position": "absolute",
+                    "top": -8
                   },
-                  "overlayOptOut": true,
-                  "type": "property"
-                }
+                  "text": "Order"
+                },
+                "type": "ia.display.label"
               },
-              "props.params.values.showBar": {
-                "binding": {
-                  "config": {
-                    "path": "view.custom.loading"
-                  },
-                  "overlayOptOut": true,
-                  "type": "property"
-                }
-              }
-            },
-            "props": {
-              "params": {
-                "values": {
-                  "text": "Loading order and receiving data...",
-                  "textColor": null,
-                  "type": "INFO"
-                }
-              },
-              "path": "kanoa/core/templates/displays/progressBar"
-            },
-            "type": "ia.display.view"
-          },
-          {
-            "meta": {
-              "domId": "lblNoOrder",
-              "name": "lblNoOrder"
-            },
-            "position": {
-              "shrink": 0
-            },
-            "propConfig": {
-              "position.display": {
-                "binding": {
-                  "config": {
-                    "path": "view.custom.order.workOrderId"
-                  },
-                  "overlayOptOut": true,
-                  "transforms": [
-                    {
-                      "code": "\treturn not value",
-                      "type": "script"
-                    }
-                  ],
-                  "type": "property"
-                }
-              }
-            },
-            "props": {
-              "text": "No eligible order was selected. Return to the schedule and select an order.",
-              "textStyle": {
-                "classes": "kanoa/font/bodyMedium"
-              }
-            },
-            "type": "ia.display.label"
-          }
-        ],
-        "meta": {
-          "domId": "flxCntProgress",
-          "name": "flxCntProgress"
-        },
-        "position": {
-          "basis": "30px",
-          "shrink": 0
-        },
-        "props": {
-          "style": {
-            "gap": 5,
-            "overflow": "hidden"
-          }
-        },
-        "type": "ia.container.flex"
-      },
-      {
-        "children": [
-          {
-            "meta": {
-              "domId": "lblOrderNumberLabel",
-              "name": "lblOrderNumberLabel"
-            },
-            "position": {
-              "basis": "65px",
-              "shrink": 0
-            },
-            "props": {
-              "style": {
-                "classes": "kanoa/font/default",
-                "textAlign": "right"
-              },
-              "text": "Order #"
-            },
-            "type": "ia.display.label"
-          },
-          {
-            "meta": {
-              "domId": "lblOrderNumberValue",
-              "name": "lblOrderNumberValue"
-            },
-            "position": {
-              "basis": "200px",
-              "grow": 1,
-              "shrink": 0
-            },
-            "propConfig": {
-              "props.text": {
-                "binding": {
-                  "config": {
-                    "path": "view.custom.order.orderNumber"
-                  },
-                  "overlayOptOut": true,
-                  "transforms": [
-                    {
-                      "code": "\tif value is None: return u\u0027\\u2014\u0027\n\tif unicode(value).strip() \u003d\u003d \u0027\u0027: return u\u0027\\u2014\u0027\n\treturn unicode(value)",
-                      "type": "script"
-                    }
-                  ],
-                  "type": "property"
-                }
-              }
-            },
-            "props": {
-              "style": {
-                "classes": "kanoa/font/default"
-              }
-            },
-            "type": "ia.display.label"
-          }
-        ],
-        "meta": {
-          "domId": "flxCntOrder",
-          "name": "flxCntOrder"
-        },
-        "position": {
-          "basis": "30px",
-          "shrink": 0
-        },
-        "props": {
-          "style": {
-            "gap": 5,
-            "overflow": "hidden"
-          }
-        },
-        "type": "ia.container.flex"
-      },
-      {
-        "children": [
-          {
-            "meta": {
-              "domId": "lblTitleLabel",
-              "name": "lblTitleLabel"
-            },
-            "position": {
-              "basis": "65px",
-              "shrink": 0
-            },
-            "props": {
-              "style": {
-                "classes": "kanoa/font/default",
-                "textAlign": "right"
-              },
-              "text": "Title"
-            },
-            "type": "ia.display.label"
-          },
-          {
-            "meta": {
-              "domId": "lblTitleValue",
-              "name": "lblTitleValue"
-            },
-            "position": {
-              "basis": "200px",
-              "grow": 1,
-              "shrink": 0
-            },
-            "propConfig": {
-              "props.text": {
-                "binding": {
-                  "config": {
-                    "path": "view.custom.order.description"
-                  },
-                  "overlayOptOut": true,
-                  "transforms": [
-                    {
-                      "code": "\tif value is None: return u\u0027\\u2014\u0027\n\tif unicode(value).strip() \u003d\u003d \u0027\u0027: return u\u0027\\u2014\u0027\n\treturn unicode(value)",
-                      "type": "script"
-                    }
-                  ],
-                  "type": "property"
-                }
-              }
-            },
-            "props": {
-              "style": {
-                "classes": "kanoa/font/default"
-              }
-            },
-            "type": "ia.display.label"
-          }
-        ],
-        "meta": {
-          "domId": "flxCntTitle",
-          "name": "flxCntTitle"
-        },
-        "position": {
-          "basis": "30px",
-          "shrink": 0
-        },
-        "props": {
-          "style": {
-            "gap": 5,
-            "overflow": "hidden"
-          }
-        },
-        "type": "ia.container.flex"
-      },
-      {
-        "children": [
-          {
-            "meta": {
-              "domId": "lblTargetLabel",
-              "name": "lblTargetLabel"
-            },
-            "position": {
-              "basis": "65px",
-              "shrink": 0
-            },
-            "props": {
-              "style": {
-                "classes": "kanoa/font/default",
-                "textAlign": "right"
-              },
-              "text": "Target Qty"
-            },
-            "type": "ia.display.label"
-          },
-          {
-            "meta": {
-              "domId": "lblTargetValue",
-              "name": "lblTargetValue"
-            },
-            "position": {
-              "basis": "200px",
-              "grow": 1,
-              "shrink": 0
-            },
-            "propConfig": {
-              "props.text": {
-                "binding": {
-                  "config": {
-                    "struct": {
-                      "target": "{view.custom.order.targetQty}",
-                      "unit": "{view.custom.order.unitName}"
+              {
+                "children": [
+                  {
+                    "meta": {
+                      "name": "lblOrderNumberValue"
                     },
-                    "waitOnAll": true
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "config": {
+                            "path": "view.custom.order.orderNumber"
+                          },
+                          "overlayOptOut": true,
+                          "transforms": [
+                            {
+                              "code": "\tif value is None: return u\u0027\\u2014\u0027\n\tif unicode(value).strip() \u003d\u003d \u0027\u0027: return u\u0027\\u2014\u0027\n\treturn unicode(value)",
+                              "type": "script"
+                            }
+                          ],
+                          "type": "property"
+                        }
+                      }
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "kanoa/font/bodyLarge",
+                        "fontWeight": "bold",
+                        "minWidth": "0px",
+                        "overflowWrap": "break-word",
+                        "whiteSpace": "normal"
+                      }
+                    },
+                    "type": "ia.display.label"
+                  }
+                ],
+                "meta": {
+                  "name": "flxOrderNumber"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "gap": 2,
+                    "minWidth": "0px"
+                  }
+                },
+                "type": "ia.container.flex"
+              },
+              {
+                "children": [
+                  {
+                    "meta": {
+                      "name": "lblTitleValue"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "config": {
+                            "path": "view.custom.order.description"
+                          },
+                          "overlayOptOut": true,
+                          "transforms": [
+                            {
+                              "code": "\tif value is None: return u\u0027\\u2014\u0027\n\tif unicode(value).strip() \u003d\u003d \u0027\u0027: return u\u0027\\u2014\u0027\n\treturn unicode(value)",
+                              "type": "script"
+                            }
+                          ],
+                          "type": "property"
+                        }
+                      }
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "kanoa/font/bodyLarge",
+                        "minWidth": "0px",
+                        "overflowWrap": "break-word",
+                        "whiteSpace": "normal"
+                      }
+                    },
+                    "type": "ia.display.label"
+                  }
+                ],
+                "meta": {
+                  "name": "flxTitle"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "gap": 2,
+                    "minWidth": "0px"
+                  }
+                },
+                "type": "ia.container.flex"
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "meta": {
+                          "name": "lblDueDateLabel"
+                        },
+                        "props": {
+                          "style": {
+                            "classes": "kanoa/font/labelMedium"
+                          },
+                          "text": "Due Date"
+                        },
+                        "type": "ia.display.label"
+                      },
+                      {
+                        "meta": {
+                          "name": "lblDueDateValue"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "config": {
+                                "path": "view.custom.order.dueDate"
+                              },
+                              "overlayOptOut": true,
+                              "transforms": [
+                                {
+                                  "code": "\tif value is None: return \u0027Unavailable\u0027\n\ttry:\n\t\tdateValue \u003d None\n\t\tif isinstance(value, basestring):\n\t\t\ttext \u003d value.strip()\n\t\t\tif not text: return \u0027Unavailable\u0027\n\t\t\tif len(text) \u003e\u003d 10 and text[4] \u003d\u003d \u0027-\u0027 and text[7] \u003d\u003d \u0027-\u0027:\n\t\t\t\treturn \u0027%s/%s/%s\u0027 % (text[5:7], text[8:10], text[0:4])\n\t\t\treturn text\n\t\tif isinstance(value, (int, long)):\n\t\t\tdateValue \u003d system.date.fromMillis(long(value))\n\t\telse:\n\t\t\tdateValue \u003d value\n\t\ttry:\n\t\t\tclientOffsetMins \u003d system.kanoa.date.getClientOffsetMinsFromGateway(self.session.props.device.timezone.id, dateValue)\n\t\t\tdateValue \u003d system.date.addMinutes(dateValue, -clientOffsetMins)\n\t\texcept Exception:\n\t\t\tpass\n\t\treturn system.date.format(dateValue, \u0027MM/dd/yyyy\u0027)\n\texcept Exception:\n\t\treturn unicode(value)",
+                                  "type": "script"
+                                }
+                              ],
+                              "type": "property"
+                            }
+                          }
+                        },
+                        "props": {
+                          "style": {
+                            "classes": "kanoa/font/bodyLarge",
+                            "minWidth": "0px",
+                            "overflowWrap": "break-word",
+                            "whiteSpace": "normal"
+                          }
+                        },
+                        "type": "ia.display.label"
+                      }
+                    ],
+                    "meta": {
+                      "name": "flxDueDate"
+                    },
+                    "position": {
+                      "basis": "160px",
+                      "grow": 1
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "gap": 2,
+                        "minWidth": "0px"
+                      }
+                    },
+                    "type": "ia.container.flex"
                   },
-                  "overlayOptOut": true,
-                  "transforms": [
-                    {
-                      "code": "\tif value[\u0027target\u0027] is None: return \u0027Unavailable\u0027\n\ttry:\n\t\tqty \u003d system.kanoa.utilities.formatNumber(\u0027#,##0.###\u0027, value[\u0027target\u0027])\n\texcept Exception:\n\t\tqty \u003d unicode(value[\u0027target\u0027])\n\treturn \u0027%s %s\u0027 % (qty, value[\u0027unit\u0027] or \u0027kg\u0027)",
-                      "type": "script"
-                    }
-                  ],
-                  "type": "expr-struct"
-                }
+                  {
+                    "children": [
+                      {
+                        "meta": {
+                          "name": "lblStatusLabel"
+                        },
+                        "props": {
+                          "style": {
+                            "classes": "kanoa/font/labelMedium"
+                          },
+                          "text": "Status"
+                        },
+                        "type": "ia.display.label"
+                      },
+                      {
+                        "meta": {
+                          "name": "lblStatusValue"
+                        },
+                        "propConfig": {
+                          "props.style": {
+                            "binding": {
+                              "config": {
+                                "struct": {
+                                  "bg": "{view.custom.order.statusColor}"
+                                },
+                                "waitOnAll": true
+                              },
+                              "overlayOptOut": true,
+                              "transforms": [
+                                {
+                                  "code": "\tbg \u003d value.get(\u0027bg\u0027)\n\tstyle \u003d {\"borderTopLeftRadius\": \"5px\", \"borderBottomLeftRadius\": \"5px\", \"borderTopRightRadius\": \"5px\", \"borderBottomRightRadius\": \"5px\", \"paddingTop\": \"4px\", \"paddingBottom\": \"4px\", \"paddingLeft\": \"10px\", \"paddingRight\": \"10px\", \"margin\": \"4px\"}\n\tif bg is None or unicode(bg).strip() \u003d\u003d \"\":\n\t\tstyle.update({\"backgroundColor\": \"--kcSurface\", \"color\": \"--kcOnSurface\", \"borderWidth\": \"1px\", \"borderStyle\": \"solid\", \"borderColor\": \"--kcOutline\"})\n\t\treturn style\n\tstyle.update({\"backgroundColor\": bg})\n\ttry:\n\t\tfg \u003d system.kanoa.utilities.getContrastingColor(bg)\n\texcept Exception:\n\t\tfg \u003d \"--kcOnSurface\"\n\tstyle.update({\"color\": fg})\n\treturn style",
+                                  "type": "script"
+                                }
+                              ],
+                              "type": "expr-struct"
+                            }
+                          },
+                          "props.text": {
+                            "binding": {
+                              "config": {
+                                "path": "view.custom.order.status"
+                              },
+                              "overlayOptOut": true,
+                              "transforms": [
+                                {
+                                  "code": "\tif value is None: return u\u0027\\u2014\u0027\n\tif unicode(value).strip() \u003d\u003d \u0027\u0027: return u\u0027\\u2014\u0027\n\treturn unicode(value)",
+                                  "type": "script"
+                                }
+                              ],
+                              "type": "property"
+                            }
+                          }
+                        },
+                        "type": "ia.display.label"
+                      }
+                    ],
+                    "meta": {
+                      "name": "flxStatus"
+                    },
+                    "position": {
+                      "basis": "160px"
+                    },
+                    "props": {
+                      "alignItems": "flex-start",
+                      "direction": "column",
+                      "style": {
+                        "gap": 2,
+                        "minWidth": "0px"
+                      }
+                    },
+                    "type": "ia.container.flex"
+                  }
+                ],
+                "meta": {
+                  "name": "flxOrderBottom"
+                },
+                "props": {
+                  "justify": "space-between",
+                  "style": {
+                    "flexWrap": "wrap",
+                    "gap": 10,
+                    "overflow": "visible"
+                  },
+                  "wrap": "wrap"
+                },
+                "type": "ia.container.flex"
               }
+            ],
+            "meta": {
+              "name": "cardOrder"
+            },
+            "position": {
+              "basis": "360px",
+              "grow": 1
             },
             "props": {
+              "direction": "column",
               "style": {
-                "classes": "kanoa/font/default"
+                "backgroundColor": "--kcSurface",
+                "borderBottomLeftRadius": 12,
+                "borderBottomRightRadius": 12,
+                "borderColor": "--kcOutline",
+                "borderStyle": "solid",
+                "borderTopLeftRadius": 12,
+                "borderTopRightRadius": 12,
+                "borderWidth": 1,
+                "classes": "kanoa/container",
+                "gap": 10,
+                "marginTop": "8px",
+                "overflow": "visible",
+                "padding": 16,
+                "position": "relative"
               }
             },
-            "type": "ia.display.label"
+            "type": "ia.container.flex"
+          },
+          {
+            "children": [
+              {
+                "meta": {
+                  "domId": "lblTitleMaterial",
+                  "name": "lblTitle"
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "props": {
+                  "style": {
+                    "backgroundColor": "--kcSurface",
+                    "paddingLeft": "5px",
+                    "paddingRight": "5px",
+                    "position": "absolute",
+                    "top": -8
+                  },
+                  "text": "Material"
+                },
+                "type": "ia.display.label"
+              },
+              {
+                "children": [
+                  {
+                    "meta": {
+                      "name": "lblMaterialValue"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "config": {
+                            "path": "view.custom.order.material"
+                          },
+                          "overlayOptOut": true,
+                          "transforms": [
+                            {
+                              "code": "\tif value is None: return u\u0027\\u2014\u0027\n\tif unicode(value).strip() \u003d\u003d \u0027\u0027: return u\u0027\\u2014\u0027\n\treturn unicode(value)",
+                              "type": "script"
+                            }
+                          ],
+                          "type": "property"
+                        }
+                      }
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "kanoa/font/bodyLarge",
+                        "fontWeight": "bold",
+                        "minWidth": "0px",
+                        "overflowWrap": "break-word",
+                        "whiteSpace": "normal"
+                      }
+                    },
+                    "type": "ia.display.label"
+                  }
+                ],
+                "meta": {
+                  "name": "flxMaterial"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "gap": 2,
+                    "minWidth": "0px"
+                  }
+                },
+                "type": "ia.container.flex"
+              },
+              {
+                "children": [
+                  {
+                    "meta": {
+                      "name": "lblMaterialDescriptionValue"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "config": {
+                            "path": "view.custom.order.materialDescription"
+                          },
+                          "overlayOptOut": true,
+                          "transforms": [
+                            {
+                              "code": "\tif value is None: return u\u0027\\u2014\u0027\n\tif unicode(value).strip() \u003d\u003d \u0027\u0027: return u\u0027\\u2014\u0027\n\treturn unicode(value)",
+                              "type": "script"
+                            }
+                          ],
+                          "type": "property"
+                        }
+                      }
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "kanoa/font/bodyLarge",
+                        "minWidth": "0px",
+                        "overflowWrap": "break-word",
+                        "whiteSpace": "normal"
+                      }
+                    },
+                    "type": "ia.display.label"
+                  }
+                ],
+                "meta": {
+                  "name": "flxMaterialDescription"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "gap": 2,
+                    "minWidth": "0px"
+                  }
+                },
+                "type": "ia.container.flex"
+              }
+            ],
+            "meta": {
+              "name": "cardMaterial"
+            },
+            "position": {
+              "basis": "280px",
+              "grow": 1
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "backgroundColor": "--kcSurface",
+                "borderBottomLeftRadius": 12,
+                "borderBottomRightRadius": 12,
+                "borderColor": "--kcOutline",
+                "borderStyle": "solid",
+                "borderTopLeftRadius": 12,
+                "borderTopRightRadius": 12,
+                "borderWidth": 1,
+                "classes": "kanoa/container",
+                "gap": 10,
+                "marginTop": "8px",
+                "overflow": "visible",
+                "padding": 16,
+                "position": "relative"
+              }
+            },
+            "type": "ia.container.flex"
           }
         ],
         "meta": {
-          "domId": "flxCntTarget",
-          "name": "flxCntTarget"
-        },
-        "position": {
-          "basis": "30px",
-          "shrink": 0
+          "name": "flxOrderMaterialRow"
         },
         "props": {
           "style": {
-            "gap": 5,
-            "overflow": "hidden"
-          }
+            "flexWrap": "wrap",
+            "gap": 10,
+            "overflow": "visible"
+          },
+          "wrap": "wrap"
         },
         "type": "ia.container.flex"
       },
       {
         "children": [
           {
+            "children": [
+              {
+                "meta": {
+                  "domId": "lblTitleTargetQty",
+                  "name": "lblTitle"
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "props": {
+                  "style": {
+                    "backgroundColor": "--kcSurface",
+                    "paddingLeft": "5px",
+                    "paddingRight": "5px",
+                    "position": "absolute",
+                    "top": -8
+                  },
+                  "text": "Target Quantity"
+                },
+                "type": "ia.display.label"
+              },
+              {
+                "meta": {
+                  "name": "lblTargetQtyValue"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "config": {
+                        "struct": {
+                          "target": "{view.custom.order.targetQty}",
+                          "unit": "{view.custom.order.unitName}"
+                        },
+                        "waitOnAll": true
+                      },
+                      "overlayOptOut": true,
+                      "transforms": [
+                        {
+                          "code": "\tif value[\u0027target\u0027] is None: return \u0027Unavailable\u0027\n\ttry:\n\t\tqty \u003d system.kanoa.utilities.formatNumber(\u0027#,##0.###\u0027, value[\u0027target\u0027])\n\texcept Exception:\n\t\tqty \u003d unicode(value[\u0027target\u0027])\n\treturn \u0027%s %s\u0027 % (qty, value[\u0027unit\u0027] or \u0027kg\u0027)",
+                          "type": "script"
+                        }
+                      ],
+                      "type": "expr-struct"
+                    }
+                  }
+                },
+                "props": {
+                  "style": {
+                    "classes": "kanoa/font/titleMedium",
+                    "minWidth": "0px",
+                    "overflowWrap": "break-word",
+                    "textAlign": "center",
+                    "whiteSpace": "normal"
+                  }
+                },
+                "type": "ia.display.label"
+              }
+            ],
             "meta": {
-              "domId": "lblScheduleLabel",
-              "name": "lblScheduleLabel"
+              "name": "cardTargetQty"
             },
             "position": {
-              "basis": "65px",
-              "shrink": 0
+              "basis": "170px",
+              "grow": 1
             },
             "props": {
+              "alignItems": "center",
+              "direction": "column",
+              "justify": "center",
               "style": {
-                "classes": "kanoa/font/default",
-                "textAlign": "right"
-              },
-              "text": "Due Date"
+                "backgroundColor": "--kcSurface",
+                "borderBottomLeftRadius": 12,
+                "borderBottomRightRadius": 12,
+                "borderColor": "--kcOutline",
+                "borderStyle": "solid",
+                "borderTopLeftRadius": 12,
+                "borderTopRightRadius": 12,
+                "borderWidth": 1,
+                "gap": 2,
+                "overflow": "visible",
+                "padding": 12,
+                "position": "relative"
+              }
             },
-            "type": "ia.display.label"
+            "type": "ia.container.flex"
           },
           {
+            "children": [
+              {
+                "meta": {
+                  "domId": "lblTitleActualQty",
+                  "name": "lblTitle"
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "props": {
+                  "style": {
+                    "backgroundColor": "--kcSurface",
+                    "paddingLeft": "5px",
+                    "paddingRight": "5px",
+                    "position": "absolute",
+                    "top": -8
+                  },
+                  "text": "Actual Quantity"
+                },
+                "type": "ia.display.label"
+              },
+              {
+                "meta": {
+                  "name": "lblActualQtyValue"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "config": {
+                        "struct": {
+                          "received": "{view.custom.receivedQtyKg}",
+                          "unit": "{view.custom.order.unitName}"
+                        },
+                        "waitOnAll": true
+                      },
+                      "overlayOptOut": true,
+                      "transforms": [
+                        {
+                          "code": "\tif value[\u0027received\u0027] is None: return \u0027Unavailable\u0027\n\ttry:\n\t\tqty \u003d system.kanoa.utilities.formatNumber(\u0027#,##0.###\u0027, value[\u0027received\u0027])\n\texcept Exception:\n\t\tqty \u003d unicode(value[\u0027received\u0027])\n\treturn \u0027%s %s\u0027 % (qty, value[\u0027unit\u0027] or \u0027kg\u0027)",
+                          "type": "script"
+                        }
+                      ],
+                      "type": "expr-struct"
+                    }
+                  }
+                },
+                "props": {
+                  "style": {
+                    "classes": "kanoa/font/titleMedium",
+                    "minWidth": "0px",
+                    "overflowWrap": "break-word",
+                    "textAlign": "center",
+                    "whiteSpace": "normal"
+                  }
+                },
+                "type": "ia.display.label"
+              }
+            ],
             "meta": {
-              "domId": "lblScheduleValue",
-              "name": "lblScheduleValue"
+              "name": "cardActualQty"
             },
             "position": {
-              "basis": "200px",
-              "grow": 1,
-              "shrink": 0
-            },
-            "propConfig": {
-              "props.text": {
-                "binding": {
-                  "config": {
-                    "path": "view.custom.order.dueDate"
-                  },
-                  "overlayOptOut": true,
-                  "transforms": [
-                    {
-                      "code": "\tif value is None: return \u0027Unavailable\u0027\n\ttry:\n\t\tdateValue \u003d None\n\t\tif isinstance(value, basestring):\n\t\t\ttext \u003d value.strip()\n\t\t\tif not text: return \u0027Unavailable\u0027\n\t\t\tif len(text) \u003e\u003d 10 and text[4] \u003d\u003d \u0027-\u0027 and text[7] \u003d\u003d \u0027-\u0027:\n\t\t\t\treturn \u0027%s/%s/%s\u0027 % (text[5:7], text[8:10], text[0:4])\n\t\t\treturn text\n\t\tif isinstance(value, (int, long)):\n\t\t\tdateValue \u003d system.date.fromMillis(long(value))\n\t\telse:\n\t\t\tdateValue \u003d value\n\t\ttry:\n\t\t\tclientOffsetMins \u003d system.kanoa.date.getClientOffsetMinsFromGateway(self.session.props.device.timezone.id, dateValue)\n\t\t\tdateValue \u003d system.date.addMinutes(dateValue, -clientOffsetMins)\n\t\texcept Exception:\n\t\t\tpass\n\t\treturn system.date.format(dateValue, \u0027MM/dd/yyyy\u0027)\n\texcept Exception:\n\t\treturn unicode(value)",
-                      "type": "script"
-                    }
-                  ],
-                  "type": "property"
-                }
-              }
+              "basis": "170px",
+              "grow": 1
             },
             "props": {
+              "alignItems": "center",
+              "direction": "column",
+              "justify": "center",
               "style": {
-                "classes": "kanoa/font/default"
+                "backgroundColor": "--kcSurface",
+                "borderBottomLeftRadius": 12,
+                "borderBottomRightRadius": 12,
+                "borderColor": "--kcOutline",
+                "borderStyle": "solid",
+                "borderTopLeftRadius": 12,
+                "borderTopRightRadius": 12,
+                "borderWidth": 1,
+                "gap": 2,
+                "overflow": "visible",
+                "padding": 12,
+                "position": "relative"
               }
             },
-            "type": "ia.display.label"
+            "type": "ia.container.flex"
+          },
+          {
+            "children": [
+              {
+                "meta": {
+                  "domId": "lblTitleRemainingQty",
+                  "name": "lblTitle"
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "props": {
+                  "style": {
+                    "backgroundColor": "--kcSurface",
+                    "paddingLeft": "5px",
+                    "paddingRight": "5px",
+                    "position": "absolute",
+                    "top": -8
+                  },
+                  "text": "Remaining Quantity"
+                },
+                "type": "ia.display.label"
+              },
+              {
+                "meta": {
+                  "name": "lblRemainingQtyValue"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "config": {
+                        "struct": {
+                          "received": "{view.custom.receivedQtyKg}",
+                          "target": "{view.custom.order.targetQty}",
+                          "unit": "{view.custom.order.unitName}"
+                        },
+                        "waitOnAll": true
+                      },
+                      "overlayOptOut": true,
+                      "transforms": [
+                        {
+                          "code": "\tif value[\u0027target\u0027] is None or value[\u0027received\u0027] is None: return \u0027Unavailable\u0027\n\ttry:\n\t\tremaining \u003d max(0, float(value[\u0027target\u0027]) - float(value[\u0027received\u0027]))\n\t\tqty \u003d system.kanoa.utilities.formatNumber(\u0027#,##0.###\u0027, remaining)\n\texcept Exception:\n\t\treturn \u0027Unavailable\u0027\n\treturn \u0027%s %s\u0027 % (qty, value[\u0027unit\u0027] or \u0027kg\u0027)",
+                          "type": "script"
+                        }
+                      ],
+                      "type": "expr-struct"
+                    }
+                  }
+                },
+                "props": {
+                  "style": {
+                    "classes": "kanoa/font/titleMedium",
+                    "minWidth": "0px",
+                    "overflowWrap": "break-word",
+                    "textAlign": "center",
+                    "whiteSpace": "normal"
+                  }
+                },
+                "type": "ia.display.label"
+              }
+            ],
+            "meta": {
+              "name": "cardRemainingQty"
+            },
+            "position": {
+              "basis": "170px",
+              "grow": 1
+            },
+            "props": {
+              "alignItems": "center",
+              "direction": "column",
+              "justify": "center",
+              "style": {
+                "backgroundColor": "--kcSurface",
+                "borderBottomLeftRadius": 12,
+                "borderBottomRightRadius": 12,
+                "borderColor": "--kcPrimary",
+                "borderStyle": "solid",
+                "borderTopLeftRadius": 12,
+                "borderTopRightRadius": 12,
+                "borderWidth": 2,
+                "gap": 2,
+                "overflow": "visible",
+                "padding": 12,
+                "position": "relative"
+              }
+            },
+            "type": "ia.container.flex"
           }
         ],
         "meta": {
-          "domId": "flxCntSchedule",
-          "name": "flxCntSchedule"
-        },
-        "position": {
-          "basis": "30px",
-          "shrink": 0
+          "name": "flxQtyCards"
         },
         "props": {
           "style": {
-            "gap": 5,
-            "overflow": "hidden"
-          }
-        },
-        "type": "ia.container.flex"
-      },
-      {
-        "children": [
-          {
-            "meta": {
-              "domId": "lblStatusLabel",
-              "name": "lblStatusLabel"
-            },
-            "position": {
-              "basis": "65px",
-              "shrink": 0
-            },
-            "props": {
-              "style": {
-                "classes": "kanoa/font/default",
-                "textAlign": "right"
-              },
-              "text": "Status"
-            },
-            "type": "ia.display.label"
+            "flexWrap": "wrap",
+            "gap": 10,
+            "marginTop": "8px",
+            "overflow": "visible"
           },
-          {
-            "meta": {
-              "domId": "lblStatusValue",
-              "name": "lblStatusValue"
-            },
-            "position": {
-              "basis": "200px",
-              "grow": 1,
-              "shrink": 0
-            },
-            "propConfig": {
-              "props.text": {
-                "binding": {
-                  "config": {
-                    "path": "view.custom.order.status"
-                  },
-                  "overlayOptOut": true,
-                  "transforms": [
-                    {
-                      "code": "\tif value is None: return u\u0027\\u2014\u0027\n\tif unicode(value).strip() \u003d\u003d \u0027\u0027: return u\u0027\\u2014\u0027\n\treturn unicode(value)",
-                      "type": "script"
-                    }
-                  ],
-                  "type": "property"
-                }
-              }
-            },
-            "props": {
-              "style": {
-                "classes": "kanoa/font/default"
-              }
-            },
-            "type": "ia.display.label"
-          }
-        ],
-        "meta": {
-          "domId": "flxCntStatus",
-          "name": "flxCntStatus"
-        },
-        "position": {
-          "basis": "30px",
-          "shrink": 0
-        },
-        "props": {
-          "style": {
-            "gap": 5,
-            "overflow": "hidden"
-          }
+          "wrap": "wrap"
         },
         "type": "ia.container.flex"
       },
@@ -556,6 +837,21 @@
           "basis": "320px"
         },
         "propConfig": {
+          "position.display": {
+            "binding": {
+              "config": {
+                "path": "view.custom.loading"
+              },
+              "overlayOptOut": true,
+              "transforms": [
+                {
+                  "code": "\treturn not value",
+                  "type": "script"
+                }
+              ],
+              "type": "property"
+            }
+          },
           "props.params.itemId": {
             "binding": {
               "config": {
@@ -583,15 +879,6 @@
               "type": "property"
             }
           },
-          "props.params.workOrderId": {
-            "binding": {
-              "config": {
-                "path": "view.custom.order.workOrderId"
-              },
-              "overlayOptOut": true,
-              "type": "property"
-            }
-          },
           "props.params.readOnly": {
             "binding": {
               "config": {
@@ -601,18 +888,12 @@
               "type": "property"
             }
           },
-          "position.display": {
+          "props.params.workOrderId": {
             "binding": {
               "config": {
-                "path": "view.custom.loading"
+                "path": "view.custom.order.workOrderId"
               },
               "overlayOptOut": true,
-              "transforms": [
-                {
-                  "code": "\treturn not value",
-                  "type": "script"
-                }
-              ],
               "type": "property"
             }
           }
@@ -620,10 +901,7 @@
         "props": {
           "params": {
             "hideOperationHeader": true,
-            "itemId": null,
-            "itemUnitId": null,
             "lotOperationName": "Receive",
-            "readOnly": false,
             "serialName": "RCV",
             "value": {
               "lotId": null,
@@ -803,112 +1081,6 @@
       {
         "children": [
           {
-            "meta": {
-              "domId": "lblActualQtyLabel",
-              "name": "lblActualQtyLabel"
-            },
-            "position": {
-              "basis": "65px",
-              "shrink": 0
-            },
-            "props": {
-              "style": {
-                "classes": "kanoa/font/default",
-                "textAlign": "right"
-              },
-              "text": "Actual Qty"
-            },
-            "type": "ia.display.label"
-          },
-          {
-            "meta": {
-              "domId": "numActualQty",
-              "name": "numActualQty"
-            },
-            "position": {
-              "basis": "100px",
-              "shrink": 0
-            },
-            "propConfig": {
-              "props.enabled": {
-                "binding": {
-                  "config": {
-                    "struct": {
-                      "received": "{view.custom.receivedQtyKg}",
-                      "submitting": "{view.custom.submitting}",
-                      "target": "{view.custom.order.targetQty}",
-                      "readOnly": "{view.custom.readOnly}"
-                    },
-                    "waitOnAll": true
-                  },
-                  "overlayOptOut": true,
-                  "transforms": [
-                    {
-                      "code": "\tif value[\u0027submitting\u0027]: return False\n\tif value.get(\u0027readOnly\u0027): return False\n\tif value[\u0027received\u0027] is None: return False\n\ttry:\n\t\ttarget \u003d float(value[\u0027target\u0027])\n\texcept (TypeError, ValueError):\n\t\treturn False\n\tif target \u003c\u003d 0: return False\n\treturn float(value[\u0027received\u0027] or 0) \u003c target",
-                      "type": "script"
-                    }
-                  ],
-                  "type": "expr-struct"
-                }
-              },
-              "props.value": {
-                "binding": {
-                  "config": {
-                    "bidirectional": true,
-                    "path": "view.custom.actualQtyKg"
-                  },
-                  "overlayOptOut": true,
-                  "type": "property"
-                }
-              }
-            },
-            "props": {
-              "format": "#,##0.###",
-              "spinner": {
-                "enabled": false
-              },
-              "style": {
-                "classes": "kanoa/font/default"
-              }
-            },
-            "type": "ia.input.numeric-entry-field"
-          },
-          {
-            "meta": {
-              "domId": "lblActualQtyUnit",
-              "name": "lblActualQtyUnit"
-            },
-            "position": {
-              "shrink": 0
-            },
-            "props": {
-              "style": {
-                "classes": "kanoa/font/default"
-              },
-              "text": "kg"
-            },
-            "type": "ia.display.label"
-          }
-        ],
-        "meta": {
-          "domId": "flxCntQty",
-          "name": "flxCntQty"
-        },
-        "position": {
-          "basis": "30px",
-          "shrink": 0
-        },
-        "props": {
-          "style": {
-            "gap": 5,
-            "overflow": "hidden"
-          }
-        },
-        "type": "ia.container.flex"
-      },
-      {
-        "children": [
-          {
             "events": {
               "component": {
                 "onActionPerformed": {
@@ -932,8 +1104,8 @@
                 "binding": {
                   "config": {
                     "struct": {
-                      "readOnly": "{view.custom.readOnly}",
                       "lotCount": "{view.custom.orderLotCount}",
+                      "readOnly": "{view.custom.readOnly}",
                       "tank": "{view.custom.tankAssetId}"
                     },
                     "waitOnAll": true
@@ -1046,7 +1218,7 @@
         "classes": "kanoa/container kanoa/font/default",
         "gap": 5,
         "overflow": "hidden",
-        "padding": 5
+        "padding": 16
       }
     },
     "scripts": {
@@ -1077,7 +1249,7 @@
         {
           "messageType": "lotUpdate",
           "pageScope": true,
-          "script": "\tself.view.refreshBinding(\u0027custom.orderLotCount\u0027)\n\treturn",
+          "script": "\ttry:\n\t\tworkOrderId \u003d (self.view.custom.order or {}).get(\u0027workOrderId\u0027)\n\t\tif workOrderId is not None:\n\t\t\tqtyResult \u003d custom.ops.receiving.getReceivedQtyForOrder(workOrderId)\n\t\t\tif qtyResult.get(\u0027status\u0027) \u003d\u003d \u0027SUCCESS\u0027:\n\t\t\t\tself.view.custom.receivedQtyKg \u003d qtyResult.get(\u0027data\u0027, {}).get(\u0027receivedQtyKg\u0027, 0)\n\t\t\t\tself.view.custom.errorMessage \u003d \u0027\u0027\n\t\t\telse:\n\t\t\t\tself.view.custom.receivedQtyKg \u003d None\n\t\t\t\tself.view.custom.errorMessage \u003d qtyResult.get(\u0027message\u0027) or \u0027Receipt history could not be loaded. Do not retry until the order is reconciled.\u0027\n\texcept Exception as exc:\n\t\tcustom.ops.receiving.getLogger().error(\u0027Receive Material quantity reload failed: %s\u0027 % str(exc))\n\t\tself.view.custom.receivedQtyKg \u003d None\n\t\tself.view.custom.errorMessage \u003d \u0027Receipt history could not be loaded. Do not retry until the order is reconciled.\u0027\n\tself.view.refreshBinding(\u0027custom.orderLotCount\u0027)\n\treturn",
           "sessionScope": false,
           "viewScope": false
         }

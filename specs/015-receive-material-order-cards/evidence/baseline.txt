@@ -1,0 +1,8 @@
+baseline 2026-12-21T17:03:54+01:00 branch 015-receive-material-order-cards
+0438ccd09c9dc89a0c6f666f23a22afbc186500146a04d1e90163814f533593f  services/ignition/projects/kanoaCustomCore/com.inductiveautomation.perspective/views/training/receiveMaterial/view.json
+3713853eda923759f073f69bb18be7c0e4fda973be0d61cf600a116d8e0d8379  services/ignition/projects/kanoaCustomCore/com.inductiveautomation.perspective/views/training/receiveMaterial/resource.json
+d549fa8e099bcf4709d94f6e026363732c486771eacb06498056dc4752a07b9b  services/ignition/projects/kanoaCustomCore/com.inductiveautomation.perspective/views/components/lotOperationEditor/view.json
+
+git status (churn excluded):
+?? specs/014-receive-material-order-cards/
+?? specs/015-receive-material-order-cards/
