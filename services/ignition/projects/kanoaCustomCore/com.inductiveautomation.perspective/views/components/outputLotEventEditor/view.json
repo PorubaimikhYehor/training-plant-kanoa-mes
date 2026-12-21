@@ -591,7 +591,7 @@
         "overlayOptOut": true,
         "transforms": [
           {
-            "code": "\n\tparamsDict \u003d {\u0027lotEventId\u0027: value[\u0027lotEventId\u0027]} if value[\u0027lotEventId\u0027] else {\u0027lotId\u0027: value[\u0027lotId\u0027] or -1}\n\tlotEventInfo \u003d system.kanoa.utilities.convertDatasetRowToJSON(system.kanoa.lot.getLotEvents(paramsDict),0)\n\t\n\tif lotEventInfo[\u0027itemSourceId\u0027] is None: lotEventInfo[\u0027itemSourceId\u0027] \u003d system.kanoa.utilities.getFieldValue(\u0027itemSourceId\u0027, system.kanoa.item.getItemSource({\u0027itemSourceName\u0027: \u0027output\u0027}))\n\tif lotEventInfo[\u0027lotName\u0027] is None: lotEventInfo[\u0027lotName\u0027] \u003d \u0027\u0027\n\tif lotEventInfo[\u0027comment\u0027] is None: lotEventInfo[\u0027comment\u0027] \u003d \u0027\u0027\n\tif lotEventInfo[\u0027lotEventQty\u0027] is None: lotEventInfo[\u0027lotEventQty\u0027] \u003d 1\n\tif lotEventInfo[\u0027itemUnitId\u0027] is None: lotEventInfo[\u0027itemUnitId\u0027] \u003d system.kanoa.utilities.getFieldValue(\u0027itemUnitId\u0027, system.kanoa.item.getItemUnits({\u0027itemUnitName\u0027: \u0027units\u0027}))\n\tif lotEventInfo[\u0027lotStateId\u0027] is None: lotEventInfo[\u0027lotStateId\u0027] \u003d system.kanoa.utilities.getFieldValue(\u0027lotStateId\u0027, system.kanoa.lot.getLotStates({\u0027lotStateName\u0027: \u0027Ok\u0027}))\n\t\n\tif value[\u0027lotEventId\u0027] is None: lotEventInfo[\u0027lotEventId\u0027] \u003d None\n\tif lotEventInfo[\u0027lotEventId\u0027] is None:\n\t\tlotEventInfo[\u0027assetId\u0027] \u003d self.params.value.assetId\n\t\tlotEventInfo[\u0027assetPath\u0027] \u003d system.kanoa.utilities.getFieldValue(\u0027assetPath\u0027, system.kanoa.asset.getAssets({\u0027assetId\u0027: self.params.value.assetId or -1}))\n\t\t\n\t\t# Optional defaults passed by components/lotOperationEditor (e.g. from training/receiveMaterial).\n\t\t# Absent or empty keys keep the vendor defaults.\n\t\tworkOrderName \u003d value[\u0027workOrderName\u0027] if value.has_key(\u0027workOrderName\u0027) else None\n\t\tif workOrderName is not None and unicode(workOrderName).strip() !\u003d \u0027\u0027 and not lotEventInfo.get(\u0027workOrderName\u0027):\n\t\t\tlotEventInfo[\u0027workOrderName\u0027] \u003d unicode(workOrderName).strip()\n\t\t\n\t\tserialName \u003d value[\u0027serialName\u0027] if value.has_key(\u0027serialName\u0027) else None\n\t\tif serialName:\n\t\t\t# Same preview as a manual ddSerialization selection; the serial is only consumed on save.\n\t\t\tsi \u003d system.kanoa.utilities.convertDatasetRowToJSON(system.kanoa.serial.getSerialNumbers({\u0027serialName\u0027: serialName, \u0027enabled\u0027: True}), 0)\n\t\t\tif si is not None and si[\u0027serialId\u0027] is not None:\n\t\t\t\tlotEventInfo[\u0027lotName\u0027] \u003d \"%s%s%s\"%(si[\u0027prefix\u0027] or \u0027\u0027, str((si[\u0027serialValue\u0027] or 0) + 1).zfill(si[\u0027zfill\u0027] or 0), si[\u0027suffix\u0027] or \u0027\u0027)\n\t\t\t\tlotEventInfo[\u0027lotId\u0027] \u003d None\n\t\t\n\t\t# Optional item/unit defaults passed by components/lotOperationEditor (training/receiveMaterial).\n\t\t# Applied only when the item is enabled; the unit only with the item and only when enabled.\n\t\titemId \u003d value[\u0027itemId\u0027] if value.has_key(\u0027itemId\u0027) else None\n\t\tif itemId is not None and not lotEventInfo.get(\u0027itemId\u0027):\n\t\t\ttry:\n\t\t\t\titem \u003d system.kanoa.utilities.convertDatasetRowToJSON(system.kanoa.item.getItems({\u0027itemId\u0027: itemId, \u0027enabled\u0027: True}), 0)\n\t\t\t\tif item is not None and item[\u0027itemId\u0027] is not None:\n\t\t\t\t\tlotEventInfo[\u0027itemId\u0027] \u003d item[\u0027itemId\u0027]\n\t\t\t\t\tlotEventInfo[\u0027itemPath\u0027] \u003d item[\u0027itemPath\u0027]\n\t\t\t\t\titemUnitId \u003d value[\u0027itemUnitId\u0027] if value.has_key(\u0027itemUnitId\u0027) else None\n\t\t\t\t\tif itemUnitId is not None and itemUnitId in [row[\u0027itemUnitId\u0027] for row in system.dataset.toPyDataSet(system.kanoa.item.getItemUnits({\u0027enabled\u0027: True}))]:\n\t\t\t\t\t\tlotEventInfo[\u0027itemUnitId\u0027] \u003d itemUnitId\n\t\t\texcept Exception as exc:\n\t\t\t\tsystem.util.getLogger(\u0027custom.ops.receiving\u0027).warn(\u0027outputLotEventEditor item default skipped itemId\u003d%s: %s\u0027 % (itemId, exc))\n\t\n\treturn lotEventInfo",
+            "code": "\n\tparamsDict \u003d {\u0027lotEventId\u0027: value[\u0027lotEventId\u0027]} if value[\u0027lotEventId\u0027] else {\u0027lotId\u0027: value[\u0027lotId\u0027] or -1}\n\tlotEventInfo \u003d system.kanoa.utilities.convertDatasetRowToJSON(system.kanoa.lot.getLotEvents(paramsDict),0)\n\t\n\tif lotEventInfo[\u0027itemSourceId\u0027] is None: lotEventInfo[\u0027itemSourceId\u0027] \u003d system.kanoa.utilities.getFieldValue(\u0027itemSourceId\u0027, system.kanoa.item.getItemSource({\u0027itemSourceName\u0027: \u0027output\u0027}))\n\tif lotEventInfo[\u0027lotName\u0027] is None: lotEventInfo[\u0027lotName\u0027] \u003d \u0027\u0027\n\tif lotEventInfo[\u0027comment\u0027] is None: lotEventInfo[\u0027comment\u0027] \u003d \u0027\u0027\n\tif lotEventInfo[\u0027lotEventQty\u0027] is None: lotEventInfo[\u0027lotEventQty\u0027] \u003d 1\n\tif lotEventInfo[\u0027itemUnitId\u0027] is None: lotEventInfo[\u0027itemUnitId\u0027] \u003d system.kanoa.utilities.getFieldValue(\u0027itemUnitId\u0027, system.kanoa.item.getItemUnits({\u0027itemUnitName\u0027: \u0027units\u0027}))\n\tif lotEventInfo[\u0027lotStateId\u0027] is None: lotEventInfo[\u0027lotStateId\u0027] \u003d system.kanoa.utilities.getFieldValue(\u0027lotStateId\u0027, system.kanoa.lot.getLotStates({\u0027lotStateName\u0027: \u0027Ok\u0027}))\n\t\n\tif value[\u0027lotEventId\u0027] is None: lotEventInfo[\u0027lotEventId\u0027] \u003d None\n\tif lotEventInfo[\u0027lotEventId\u0027] is None:\n\t\tlotEventInfo[\u0027assetId\u0027] \u003d self.params.value.assetId\n\t\tlotEventInfo[\u0027assetPath\u0027] \u003d system.kanoa.utilities.getFieldValue(\u0027assetPath\u0027, system.kanoa.asset.getAssets({\u0027assetId\u0027: self.params.value.assetId or -1}))\n\t\t# Receive flow (lotOperationEditor passes workOrderId): default Location to the newest\n\t\t# already-received lot of this order that has a location (by tStamp); empty if none. New lots only.\n\t\t# Any header asset passed by lotOperationEditor is ignored in this mode.\n\t\tif value.has_key(\u0027workOrderId\u0027) and value[\u0027workOrderId\u0027] is not None:\n\t\t\t# In receive mode a header asset passed by lotOperationEditor must not leak in:\n\t\t\t# Location comes only from this order\u0027s last lot (or stays empty).\n\t\t\tlotEventInfo[\u0027assetId\u0027] \u003d None\n\t\t\tlotEventInfo[\u0027assetPath\u0027] \u003d None\n\t\t\ttry:\n\t\t\t\t_orderRows \u003d system.kanoa.utilities.convertDatasetToJSON(system.kanoa.lot.getLotEvents({\u0027workOrderId\u0027: int(value[\u0027workOrderId\u0027]), \u0027lotOperationName\u0027: \u0027Receive\u0027, \u0027itemSourceName\u0027: \u0027output\u0027}))\n\t\t\t\t_orderRows \u003d [row for row in (_orderRows or []) if row.get(\u0027assetId\u0027) is not None and row.get(\u0027tStamp\u0027) is not None]\n\t\t\t\t_orderRows.sort(key\u003dlambda row: row[\u0027tStamp\u0027], reverse\u003dTrue)\n\t\t\t\tif _orderRows:\n\t\t\t\t\tlotEventInfo[\u0027assetId\u0027] \u003d _orderRows[0].get(\u0027assetId\u0027)\n\t\t\t\t\tlotEventInfo[\u0027assetPath\u0027] \u003d _orderRows[0].get(\u0027assetPath\u0027) or system.kanoa.utilities.getFieldValue(\u0027assetPath\u0027, system.kanoa.asset.getAssets({\u0027assetId\u0027: lotEventInfo[\u0027assetId\u0027]}))\n\t\t\texcept Exception as exc:\n\t\t\t\tsystem.util.getLogger(\u0027custom.ops.receiving\u0027).warn(\u0027outputLotEventEditor last-lot location default skipped workOrderId\u003d%s: %s\u0027 % (value[\u0027workOrderId\u0027], exc))\n\t\t\n\t\t# Optional defaults passed by components/lotOperationEditor (e.g. from training/receiveMaterial).\n\t\t# Absent or empty keys keep the vendor defaults.\n\t\tworkOrderName \u003d value[\u0027workOrderName\u0027] if value.has_key(\u0027workOrderName\u0027) else None\n\t\tif workOrderName is not None and unicode(workOrderName).strip() !\u003d \u0027\u0027 and not lotEventInfo.get(\u0027workOrderName\u0027):\n\t\t\tlotEventInfo[\u0027workOrderName\u0027] \u003d unicode(workOrderName).strip()\n\t\t# Order link: Order # is now a read-only label, so nothing writes workOrderId any more\n\t\t# (the old txtWO onChange resolved it from the typed number). Set it here from the\n\t\t# workOrderId passed by lotOperationEditor; fall back to resolving the order number.\n\t\tif lotEventInfo.get(\u0027workOrderId\u0027) is None:\n\t\t\tif value.has_key(\u0027workOrderId\u0027) and value[\u0027workOrderId\u0027] is not None:\n\t\t\t\ttry:\n\t\t\t\t\tlotEventInfo[\u0027workOrderId\u0027] \u003d int(value[\u0027workOrderId\u0027])\n\t\t\t\t\tlotEventInfo[\u0027workOrderName\u0027] \u003d lotEventInfo.get(\u0027workOrderName\u0027) or (unicode(value[\u0027workOrderName\u0027]).strip() if value.has_key(\u0027workOrderName\u0027) and value[\u0027workOrderName\u0027] else lotEventInfo.get(\u0027workOrderName\u0027))\n\t\t\t\texcept Exception:\n\t\t\t\t\tlotEventInfo[\u0027workOrderId\u0027] \u003d None\n\t\t\tif lotEventInfo.get(\u0027workOrderId\u0027) is None and lotEventInfo.get(\u0027workOrderName\u0027):\n\t\t\t\ttry:\n\t\t\t\t\t_workOrderRows \u003d system.kanoa.order.getProductionOrders({\u0027workOrderName\u0027: lotEventInfo[\u0027workOrderName\u0027]})\n\t\t\t\t\tlotEventInfo[\u0027workOrderId\u0027] \u003d system.kanoa.utilities.getFieldValue(\u0027workOrderId\u0027, _workOrderRows) if len(_workOrderRows) \u003e 0 else None\n\t\t\t\texcept Exception as exc:\n\t\t\t\t\tsystem.util.getLogger(\u0027custom.ops.receiving\u0027).warn(\u0027outputLotEventEditor workOrderId resolve skipped workOrderName\u003d%s: %s\u0027 % (lotEventInfo.get(\u0027workOrderName\u0027), exc))\n\t\t\n\t\tserialName \u003d value[\u0027serialName\u0027] if value.has_key(\u0027serialName\u0027) else None\n\t\tif serialName:\n\t\t\t# Same preview as a manual ddSerialization selection; the serial is only consumed on save.\n\t\t\tsi \u003d system.kanoa.utilities.convertDatasetRowToJSON(system.kanoa.serial.getSerialNumbers({\u0027serialName\u0027: serialName, \u0027enabled\u0027: True}), 0)\n\t\t\tif si is not None and si[\u0027serialId\u0027] is not None:\n\t\t\t\tlotEventInfo[\u0027lotName\u0027] \u003d \"%s%s%s\"%(si[\u0027prefix\u0027] or \u0027\u0027, str((si[\u0027serialValue\u0027] or 0) + 1).zfill(si[\u0027zfill\u0027] or 0), si[\u0027suffix\u0027] or \u0027\u0027)\n\t\t\t\tlotEventInfo[\u0027lotId\u0027] \u003d None\n\t\t\n\t\t# Optional item/unit defaults passed by components/lotOperationEditor (training/receiveMaterial).\n\t\t# Applied only when the item is enabled; the unit only with the item and only when enabled.\n\t\titemId \u003d value[\u0027itemId\u0027] if value.has_key(\u0027itemId\u0027) else None\n\t\tif itemId is not None and not lotEventInfo.get(\u0027itemId\u0027):\n\t\t\ttry:\n\t\t\t\titem \u003d system.kanoa.utilities.convertDatasetRowToJSON(system.kanoa.item.getItems({\u0027itemId\u0027: itemId, \u0027enabled\u0027: True}), 0)\n\t\t\t\tif item is not None and item[\u0027itemId\u0027] is not None:\n\t\t\t\t\tlotEventInfo[\u0027itemId\u0027] \u003d item[\u0027itemId\u0027]\n\t\t\t\t\tlotEventInfo[\u0027itemPath\u0027] \u003d item[\u0027itemPath\u0027]\n\t\t\t\t\titemUnitId \u003d value[\u0027itemUnitId\u0027] if value.has_key(\u0027itemUnitId\u0027) else None\n\t\t\t\t\tif itemUnitId is not None and itemUnitId in [row[\u0027itemUnitId\u0027] for row in system.dataset.toPyDataSet(system.kanoa.item.getItemUnits({\u0027enabled\u0027: True}))]:\n\t\t\t\t\t\tlotEventInfo[\u0027itemUnitId\u0027] \u003d itemUnitId\n\t\t\texcept Exception as exc:\n\t\t\t\tsystem.util.getLogger(\u0027custom.ops.receiving\u0027).warn(\u0027outputLotEventEditor item default skipped itemId\u003d%s: %s\u0027 % (itemId, exc))\n\t\n\treturn lotEventInfo",
             "type": "script"
           }
         ],
@@ -1921,7 +1921,24 @@
             "height": "30px"
           }
         },
-        "type": "ia.container.flex"
+        "type": "ia.container.flex",
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "config": {
+                "path": "view.params.value"
+              },
+              "overlayOptOut": true,
+              "transforms": [
+                {
+                  "code": "\treturn not value.get(\u0027hideOperationHeader\u0027) if value else True",
+                  "type": "script"
+                }
+              ],
+              "type": "property"
+            }
+          }
+        }
       },
       {
         "children": [
@@ -2007,8 +2024,8 @@
           },
           {
             "meta": {
-              "domId": "txtWO",
-              "name": "txtWO"
+              "domId": "lblWorkOrderName",
+              "name": "lblWorkOrderName"
             },
             "position": {
               "basis": "200px",
@@ -2019,15 +2036,16 @@
               "props.text": {
                 "binding": {
                   "config": {
-                    "bidirectional": true,
                     "path": "view.custom.lotEventInfo.workOrderName"
                   },
                   "overlayOptOut": true,
+                  "transforms": [
+                    {
+                      "code": "\treturn unicode(value) if value else \u0027\u0027",
+                      "type": "script"
+                    }
+                  ],
                   "type": "property"
-                },
-                "onChange": {
-                  "enabled": null,
-                  "script": "\t\n\ttry:\n\t\tif self.props.text is None: self.props.text  \u003d \u0027\u0027\n\t\telif currentValue.value is not None and self.view.custom.lotEventInfo is not None:\n\t\t\tworkOrders \u003d system.kanoa.order.getProductionOrders({\u0027workOrderName\u0027: currentValue.value})\n\t\t\tself.view.custom.lotEventInfo[\u0027workOrderId\u0027] \u003d system.kanoa.utilities.getFieldValue(\u0027workOrderId\u0027, workOrders) if len(workOrders) \u003e 0 else None\t\t\n\texcept:\n\t\tpass\n\t\n\treturn"
                 }
               }
             },
@@ -2036,7 +2054,7 @@
                 "classes": "kanoa/font/default"
               }
             },
-            "type": "ia.input.text-field"
+            "type": "ia.display.label"
           }
         ],
         "meta": {
@@ -2102,7 +2120,7 @@
                   "overlayOptOut": true,
                   "transforms": [
                     {
-                      "code": "\t\n\treturn (value[\u0027lotName\u0027] or None) is not None and value[\u0027itemId\u0027] is not None and value[\u0027lotEventQty\u0027] is not None and value[\u0027itemUnitId\u0027] is not None and value[\u0027lotStateId\u0027] is not None",
+                      "code": "\t\n\t# Location is mandatory: Save stays hidden until an asset is chosen in the Location selector.\n\treturn (value[\u0027lotName\u0027] or None) is not None and value[\u0027itemId\u0027] is not None and value[\u0027lotEventQty\u0027] is not None and value[\u0027itemUnitId\u0027] is not None and value[\u0027lotStateId\u0027] is not None and value.get(\u0027assetId\u0027) is not None",
                       "type": "script"
                     }
                   ],
