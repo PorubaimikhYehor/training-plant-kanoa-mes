@@ -2,18 +2,25 @@ name: QA Nightly Regression
 
 # Full non-destructive regression (no @write suites). Network-gated exactly
 # like qa-smoke.yml — preflight fails loudly when unreachable.
+#
+# The nightly schedule is disabled until a same-network/self-hosted runner
+# that can reach the Ignition Gateway exists (see qa-smoke.yml header):
+# GitHub-hosted runners cannot reach the Gateway, so a scheduled run fails
+# preflight every night with "QA_GATEWAY_URL is not set". To re-enable, set
+# vars.QA_RUNNER / vars.QA_GATEWAY_URL / vars.QA_ENVIRONMENT and the QA_USER_*
+# / QA_DB_* secrets, then restore:
+#   schedule:
+#     - cron: '17 3 * * *'
 
 on:
-  schedule:
-    - cron: '17 3 * * *'
   workflow_dispatch:
 
 jobs:
   regression:
     runs-on: ${{ vars.QA_RUNNER || 'ubuntu-latest' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -57,7 +64,7 @@ jobs:
           # against an explicitly authorized test environment.
       - name: Upload QA reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: qa-nightly-reports
           path: |
