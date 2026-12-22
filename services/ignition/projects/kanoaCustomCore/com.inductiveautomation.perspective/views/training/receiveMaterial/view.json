@@ -374,19 +374,11 @@
             "props": {
               "direction": "column",
               "style": {
-                "backgroundColor": "--kcSurface",
-                "borderBottomLeftRadius": 12,
-                "borderBottomRightRadius": 12,
-                "borderColor": "--kcOutline",
-                "borderStyle": "solid",
-                "borderTopLeftRadius": 12,
-                "borderTopRightRadius": 12,
-                "borderWidth": 1,
                 "classes": "kanoa/container",
-                "gap": 10,
-                "marginTop": "8px",
+                "gap": "8px",
+                "marginTop": 8,
                 "overflow": "visible",
-                "padding": 16,
+                "padding": "8px",
                 "position": "relative"
               }
             },
@@ -518,19 +510,11 @@
             "props": {
               "direction": "column",
               "style": {
-                "backgroundColor": "--kcSurface",
-                "borderBottomLeftRadius": 12,
-                "borderBottomRightRadius": 12,
-                "borderColor": "--kcOutline",
-                "borderStyle": "solid",
-                "borderTopLeftRadius": 12,
-                "borderTopRightRadius": 12,
-                "borderWidth": 1,
                 "classes": "kanoa/container",
-                "gap": 10,
-                "marginTop": "8px",
+                "gap": "8px",
+                "marginTop": 8,
                 "overflow": "visible",
-                "padding": 16,
+                "padding": "8px",
                 "position": "relative"
               }
             },
@@ -543,7 +527,7 @@
         "props": {
           "style": {
             "flexWrap": "wrap",
-            "gap": 10,
+            "gap": "8px",
             "overflow": "visible"
           },
           "wrap": "wrap"
@@ -619,21 +603,14 @@
               "grow": 1
             },
             "props": {
-              "alignItems": "center",
               "direction": "column",
               "justify": "center",
               "style": {
-                "backgroundColor": "--kcSurface",
-                "borderBottomLeftRadius": 12,
-                "borderBottomRightRadius": 12,
-                "borderColor": "--kcOutline",
-                "borderStyle": "solid",
-                "borderTopLeftRadius": 12,
-                "borderTopRightRadius": 12,
-                "borderWidth": 1,
-                "gap": 2,
+                "classes": "kanoa/container",
+                "gap": "8px",
+                "marginTop": 8,
                 "overflow": "visible",
-                "padding": 12,
+                "padding": "8px",
                 "position": "relative"
               }
             },
@@ -706,21 +683,14 @@
               "grow": 1
             },
             "props": {
-              "alignItems": "center",
               "direction": "column",
               "justify": "center",
               "style": {
-                "backgroundColor": "--kcSurface",
-                "borderBottomLeftRadius": 12,
-                "borderBottomRightRadius": 12,
-                "borderColor": "--kcOutline",
-                "borderStyle": "solid",
-                "borderTopLeftRadius": 12,
-                "borderTopRightRadius": 12,
-                "borderWidth": 1,
-                "gap": 2,
+                "classes": "kanoa/container",
+                "gap": "8px",
+                "marginTop": 8,
                 "overflow": "visible",
-                "padding": 12,
+                "padding": "8px",
                 "position": "relative"
               }
             },
@@ -794,21 +764,14 @@
               "grow": 1
             },
             "props": {
-              "alignItems": "center",
               "direction": "column",
               "justify": "center",
               "style": {
-                "backgroundColor": "--kcSurface",
-                "borderBottomLeftRadius": 12,
-                "borderBottomRightRadius": 12,
-                "borderColor": "--kcPrimary",
-                "borderStyle": "solid",
-                "borderTopLeftRadius": 12,
-                "borderTopRightRadius": 12,
-                "borderWidth": 2,
-                "gap": 2,
+                "classes": "kanoa/container",
+                "gap": "8px",
+                "marginTop": 8,
                 "overflow": "visible",
-                "padding": 12,
+                "padding": "8px",
                 "position": "relative"
               }
             },
@@ -821,8 +784,7 @@
         "props": {
           "style": {
             "flexWrap": "wrap",
-            "gap": 10,
-            "marginTop": "8px",
+            "gap": "8px",
             "overflow": "visible"
           },
           "wrap": "wrap"
@@ -834,7 +796,7 @@
           "name": "EmbeddedView"
         },
         "position": {
-          "basis": "320px"
+          "basis": "200px"
         },
         "propConfig": {
           "position.display": {
@@ -921,13 +883,15 @@
               "name": "flxCntTankLabel"
             },
             "position": {
-              "basis": "65px",
               "shrink": 0
             },
             "props": {
               "style": {
-                "classes": "kanoa/font/default",
-                "textAlign": "right"
+                "backgroundColor": "--kcSurface",
+                "paddingLeft": "5px",
+                "paddingRight": "5px",
+                "position": "absolute",
+                "top": -8
               },
               "text": "Destination Tank"
             },
@@ -1000,13 +964,17 @@
           "name": "flxCntTank"
         },
         "position": {
-          "basis": "30px",
           "shrink": 0
         },
         "props": {
+          "direction": "column",
           "style": {
-            "gap": 5,
-            "overflow": "hidden"
+            "classes": "kanoa/container",
+            "gap": "8px",
+            "marginTop": 8,
+            "overflow": "visible",
+            "padding": "8px",
+            "position": "relative"
           }
         },
         "type": "ia.container.flex"
@@ -1015,12 +983,21 @@
         "children": [
           {
             "meta": {
-              "domId": "flxCntTankEmptySpacer",
-              "name": "flxCntTankEmptySpacer"
+              "domId": "lblTitleTankEmpty",
+              "name": "lblTitle"
             },
             "position": {
-              "basis": "65px",
               "shrink": 0
+            },
+            "props": {
+              "style": {
+                "backgroundColor": "--kcSurface",
+                "paddingLeft": "5px",
+                "paddingRight": "5px",
+                "position": "absolute",
+                "top": -8
+              },
+              "text": "Destination Tank"
             },
             "type": "ia.display.label"
           },
@@ -1030,7 +1007,6 @@
               "name": "flxCntTankEmptyMessage"
             },
             "position": {
-              "basis": "200px",
               "grow": 1,
               "shrink": 0
             },
@@ -1050,7 +1026,6 @@
           "name": "flxCntTankEmpty"
         },
         "position": {
-          "basis": "30px",
           "shrink": 0
         },
         "propConfig": {
@@ -1071,9 +1046,14 @@
           }
         },
         "props": {
+          "direction": "column",
           "style": {
-            "gap": 5,
-            "overflow": "hidden"
+            "classes": "kanoa/container",
+            "gap": "8px",
+            "marginTop": 8,
+            "overflow": "visible",
+            "padding": "8px",
+            "position": "relative"
           }
         },
         "type": "ia.container.flex"
