@@ -40,3 +40,5 @@ Principle VI approval recorded in `specs/016-inline-output-lots/plan.md` (Consti
 - `podman restart` blocked by exited `db-init` dependency; used stop/start of `training-plant-kanoa-mes_kanoa_1`.
 - Restart logs: `Gateway started in 16 seconds`, `Project state=Good`, no `receiveMaterial`/view-load errors.
 - **Pending human step**: Designer export to regenerate `training/receiveMaterial/resource.json` (signature). Do not save from a stale Designer session holding the pre-move view — reopen/refresh the project first (see us3 evidence).
+
+- **2026-12-30 update**: stack restarted (trial reset, `Project state=Good`); disposable order `TST016F01` (workOrderId 5) created via ERP MQTT and used for all V-runs (see us1/us2/us3 live sections); it ended **Closed** via the V12 Confirm leg. T003 satisfied by this order. T010 gateway-load leg re-verified (no view errors); Designer `resource.json` re-export remains the one pending human step. T028–T031 completed 2026-12-30 (see us3 evidence).

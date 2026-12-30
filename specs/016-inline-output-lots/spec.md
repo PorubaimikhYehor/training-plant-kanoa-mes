@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft
+**Status**: Implemented — live verification 2026-12-30 (see evidence/); Designer re-export of `resource.json` (tasks.md T010) still pending
 
 **Input**: User description: "page Receive Material. Now Output lots is embeded view. From the embeded view we use only output lots. I want to copy the element Output Lots to Receie Material page. I also want to copy functionallity of create/update lots and etc. Research the kanoa custom project to find the way to do that. Pluses and minuses of that aproach" — followed by the decision: copy the `flxOutputLots` element to `training/receiveMaterial`, move the needed create/update/delete lot functionality with it, and remove `components/lotOperationEditor` (approach A1 from the research: verbatim inline move, behaviour-preserving).
 
