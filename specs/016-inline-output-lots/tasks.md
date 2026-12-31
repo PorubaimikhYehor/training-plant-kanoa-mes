@@ -31,7 +31,7 @@
 
 - [x] T001 Confirm Principle VI approval and A1 scope (verbatim move + delete `components/lotOperationEditor`, no `kanoaAPP`/`KANOA_SCRIPTS` touch) in `specs/016-inline-output-lots/plan.md` Constitution Check and `specs/016-inline-output-lots/research.md` R1–R10 before editing any view
 - [x] T002 [P] Capture baseline in `specs/016-inline-output-lots/evidence/baseline.md`: sole-consumer grep for `"path": "components/lotOperationEditor"` in `kanoaCustomCore` (only `training/receiveMaterial/view.json`), `python3 -m json.tool` validity of RM/OLE/LOE views, and `git diff --name-only -- services/ignition/projects/kanoaAPP services/ignition/projects/KANOA_SCRIPTS` (expected empty)
-- [ ] T003 Prepare disposable test orders per `specs/016-inline-output-lots/quickstart.md` Prerequisites (one order with earlier-visit lots, one disposable `Closed` order with lots; never seed orders) and record order identifiers in `specs/016-inline-output-lots/evidence/baseline.md`
+- [x] T003 Prepare disposable test orders per `specs/016-inline-output-lots/quickstart.md` Prerequisites (one order with earlier-visit lots, one disposable `Closed` order with lots; never seed orders) and record order identifiers in `specs/016-inline-output-lots/evidence/baseline.md`
 
 ---
 
@@ -61,8 +61,8 @@
 
 ### Tests for User Story 1
 
-- [ ] T011 [US1] Run quickstart V1 + V2 from `specs/016-inline-output-lots/quickstart.md` against the disposable order from T003 and record lot numbers, card values and **+**-to-visible timing in `specs/016-inline-output-lots/evidence/us1-create-lot.md`
-- [ ] T012 [US1] Run quickstart V3 (failed save retry, double-click save) from `specs/016-inline-output-lots/quickstart.md`; verify zero duplicate lots (SC-002) and record results in `specs/016-inline-output-lots/evidence/us1-create-lot.md`
+- [x] T011 [US1] Run quickstart V1 + V2 from `specs/016-inline-output-lots/quickstart.md` against the disposable order from T003 and record lot numbers, card values and **+**-to-visible timing in `specs/016-inline-output-lots/evidence/us1-create-lot.md`
+- [x] T012 [US1] Run quickstart V3 (failed save retry, double-click save) from `specs/016-inline-output-lots/quickstart.md`; verify zero duplicate lots (SC-002) and record results in `specs/016-inline-output-lots/evidence/us1-create-lot.md`
 
 ### Implementation for User Story 1
 
@@ -82,8 +82,8 @@
 
 ### Tests for User Story 2
 
-- [ ] T016 [US2] Run quickstart V4 + V5 from `specs/016-inline-output-lots/quickstart.md`; verify earlier-lot time/location unchanged and item/unit change refused with `"Item and unit of a lot received earlier cannot be changed here."`; record in `specs/016-inline-output-lots/evidence/us2-maintain-lots.md`
-- [ ] T017 [US2] Run quickstart V6 + V7 from `specs/016-inline-output-lots/quickstart.md` (grouping/no-move, delete, clear-selection with no selection, delete-last-lot); record in `specs/016-inline-output-lots/evidence/us2-maintain-lots.md`
+- [x] T016 [US2] Run quickstart V4 + V5 from `specs/016-inline-output-lots/quickstart.md`; verify earlier-lot time/location unchanged and item/unit change refused with `"Item and unit of a lot received earlier cannot be changed here."`; record in `specs/016-inline-output-lots/evidence/us2-maintain-lots.md`
+- [x] T017 [US2] Run quickstart V6 + V7 from `specs/016-inline-output-lots/quickstart.md` (grouping/no-move, delete, clear-selection with no selection, delete-last-lot); record in `specs/016-inline-output-lots/evidence/us2-maintain-lots.md`
 
 ### Implementation for User Story 2
 
@@ -103,9 +103,9 @@
 
 ### Tests for User Story 3
 
-- [ ] T021 [US3] Run quickstart V8 + V11 from `specs/016-inline-output-lots/quickstart.md` (Actual = Σ table quantities and Remaining = max(Target − Actual, 0) after every mutation; fully-received block); record in `specs/016-inline-output-lots/evidence/us3-review-confirm.md`
-- [ ] T022 [US3] Run quickstart V9 + V10 from `specs/016-inline-output-lots/quickstart.md` (user without lot permission; Closed order review with all lot actions disabled-but-visible); record in `specs/016-inline-output-lots/evidence/us3-review-confirm.md`
-- [ ] T023 [US3] Run quickstart V12 (Confirm visibility rule, transfer + close, schedule consistency, ERP notification counts per spec 008/011/013 practice) from `specs/016-inline-output-lots/quickstart.md`; record in `specs/016-inline-output-lots/evidence/us3-review-confirm.md`
+- [x] T021 [US3] Run quickstart V8 + V11 from `specs/016-inline-output-lots/quickstart.md` (Actual = Σ table quantities and Remaining = max(Target − Actual, 0) after every mutation; fully-received block); record in `specs/016-inline-output-lots/evidence/us3-review-confirm.md`
+- [x] T022 [US3] Run quickstart V9 + V10 from `specs/016-inline-output-lots/quickstart.md` (user without lot permission; Closed order review with all lot actions disabled-but-visible); record in `specs/016-inline-output-lots/evidence/us3-review-confirm.md`
+- [x] T023 [US3] Run quickstart V12 (Confirm visibility rule, transfer + close, schedule consistency, ERP notification counts per spec 008/011/013 practice) from `specs/016-inline-output-lots/quickstart.md`; record in `specs/016-inline-output-lots/evidence/us3-review-confirm.md`
 
 ### Implementation for User Story 3
 
@@ -122,10 +122,10 @@
 **Purpose**: Remove the old editor view, final static/regression proof, and evidence completion. Gate: T028 starts only after T011/T012/T016/T017/T021–T023 all pass.
 
 - [x] T027 [P] Apply comment-only caller-name updates in `services/ignition/projects/kanoaCustomCore/com.inductiveautomation.perspective/views/components/outputLotEventEditor/view.json` (comments naming `components/lotOperationEditor` as caller → Receive Material; no behavioural string changes; revert this task if Designer export churns unrelated lines)
-- [ ] T028 Delete `services/ignition/projects/kanoaCustomCore/com.inductiveautomation.perspective/views/components/lotOperationEditor` directory (`view.json`, `resource.json`, `thumbnail.png`) only after T011/T012/T016/T017/T021–T023 pass, per research R6
-- [ ] T029 Re-run `specs/016-inline-output-lots/quickstart.md` Step 1 in full (JSON validity, single-handler assertion, `components/lotOperationEditor` absent, no project-wide references to the removed path) and run V13 removal regression (Schedule/Pending Transfers/vendor screens smoke-check plus any prior-spec remainder scenarios); record in `specs/016-inline-output-lots/evidence/us3-review-confirm.md`
-- [ ] T030 Final scope guard: `git diff --stat` shows only `training/receiveMaterial/view.json` (+ `resource.json`), optional comment-only `components/outputLotEventEditor/view.json`, `components/lotOperationEditor` deletion, and `specs/016-inline-output-lots/`; `git diff --name-only -- services/ignition/projects/kanoaAPP services/ignition/projects/KANOA_SCRIPTS` is empty; record in `specs/016-inline-output-lots/evidence/us3-review-confirm.md`
-- [ ] T031 Complete the evidence set (`specs/016-inline-output-lots/evidence/baseline.md`, `us1-create-lot.md`, `us2-maintain-lots.md`, `us3-review-confirm.md`) with a V1–V13 pass/fail table mapped to SC-001…SC-006, ready to paste into the PR Testing section (Constitution Principle V)
+- [x] T028 Delete `services/ignition/projects/kanoaCustomCore/com.inductiveautomation.perspective/views/components/lotOperationEditor` directory (`view.json`, `resource.json`, `thumbnail.png`) only after T011/T012/T016/T017/T021–T023 pass, per research R6
+- [x] T029 Re-run `specs/016-inline-output-lots/quickstart.md` Step 1 in full (JSON validity, single-handler assertion, `components/lotOperationEditor` absent, no project-wide references to the removed path) and run V13 removal regression (Schedule/Pending Transfers/vendor screens smoke-check plus any prior-spec remainder scenarios); record in `specs/016-inline-output-lots/evidence/us3-review-confirm.md`
+- [x] T030 Final scope guard: `git diff --stat` shows only `training/receiveMaterial/view.json` (+ `resource.json`), optional comment-only `components/outputLotEventEditor/view.json`, `components/lotOperationEditor` deletion, and `specs/016-inline-output-lots/`; `git diff --name-only -- services/ignition/projects/kanoaAPP services/ignition/projects/KANOA_SCRIPTS` is empty; record in `specs/016-inline-output-lots/evidence/us3-review-confirm.md`
+- [x] T031 Complete the evidence set (`specs/016-inline-output-lots/evidence/baseline.md`, `us1-create-lot.md`, `us2-maintain-lots.md`, `us3-review-confirm.md`) with a V1–V13 pass/fail table mapped to SC-001…SC-006, ready to paste into the PR Testing section (Constitution Principle V)
 
 ---
 
